@@ -24,46 +24,46 @@ export const RatingModal = ({ isOpen, onClose, members, currentUserId, onComplet
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-950/80 backdrop-blur-md">
-      <div className="relative w-full max-w-md bg-white dark:bg-gray-900 rounded-3xl shadow-2xl border border-amber-500/30 p-6 md:p-8 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-950/80 backdrop-blur-md">
+      <div className="relative w-full max-w-md bg-ivory dark:bg-ink-900 text-ink-950 dark:text-ivory rounded-2xl shadow-2xl border border-teal-500/30 p-6 md:p-8 overflow-hidden">
         
-        <div className="flex items-center justify-between mb-4 border-b border-gray-100 dark:border-gray-800 pb-3">
-          <div className="flex items-center gap-2 text-amber-500 font-black text-lg">
+        <div className="flex items-center justify-between mb-4 border-b border-ivory-300 dark:border-ink-800 pb-3">
+          <div className="flex items-center gap-2 text-teal-600 dark:text-teal-400 font-black text-lg">
             <Award className="w-6 h-6" />
             <span>{t('rateTitle')}</span>
           </div>
-          <button onClick={onClose} className="p-1 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-white">
+          <button onClick={onClose} className="p-1 rounded-lg text-ink-400 hover:text-ink-700 dark:hover:text-ivory">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {submitted ? (
           <div className="text-center py-6">
-            <CheckCircle2 className="w-16 h-16 text-amber-500 mx-auto mb-3 animate-bounce" />
-            <h3 className="text-lg font-black text-gray-900 dark:text-white">Ratings Submitted!</h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            <CheckCircle2 className="w-16 h-16 text-teal-500 mx-auto mb-3 animate-bounce" />
+            <h3 className="text-lg font-black text-ink-950 dark:text-ivory">Ratings Submitted!</h3>
+            <p className="text-xs text-ink-600 dark:text-ivory-300 mt-1">
               Thanks for keeping the BBD HopIn community safe and friendly!
             </p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
-            <p className="text-xs font-semibold text-gray-500 dark:text-gray-400">
+            <p className="text-xs font-semibold text-ink-600 dark:text-ivory-300">
               {t('rateDesc')}
             </p>
 
             <div className="space-y-4">
               {coRiders.length === 0 ? (
-                <p className="text-xs text-gray-400 italic">No other co-riders in squad.</p>
+                <p className="text-xs text-ink-400 italic">No other co-riders in squad.</p>
               ) : (
                 coRiders.map((member) => {
                   const currentRating = ratings[member.id] || 5;
                   return (
-                    <div key={member.id} className="p-3.5 rounded-2xl bg-gray-50 dark:bg-gray-800/60 border border-gray-100 dark:border-gray-700/50 flex items-center justify-between">
+                    <div key={member.id} className="p-3.5 rounded-lg bg-ivory-100 dark:bg-ink-800/60 border border-ivory-300 dark:border-ink-700/50 flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <img src={member.avatar} alt={member.name} className="w-9 h-9 rounded-xl object-cover" />
+                        <img src={member.avatar} alt={member.name} className="w-9 h-9 rounded-lg object-cover" />
                         <div>
-                          <span className="text-xs font-extrabold text-gray-900 dark:text-white block">{member.name}</span>
-                          <span className="text-[10px] text-gray-400">Co-rider</span>
+                          <span className="text-xs font-extrabold text-ink-950 dark:text-ivory block">{member.name}</span>
+                          <span className="text-[10px] text-ink-400">Co-rider</span>
                         </div>
                       </div>
 
@@ -79,8 +79,8 @@ export const RatingModal = ({ isOpen, onClose, members, currentUserId, onComplet
                             <Star
                               className={`w-5 h-5 ${
                                 star <= currentRating
-                                  ? 'text-amber-500 fill-amber-500'
-                                  : 'text-gray-300 dark:text-gray-600'
+                                  ? 'text-teal-500 fill-teal-500'
+                                  : 'text-ivory-400 dark:text-ink-600'
                               }`}
                             />
                           </button>
@@ -94,7 +94,7 @@ export const RatingModal = ({ isOpen, onClose, members, currentUserId, onComplet
 
             <button
               type="submit"
-              className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-110 text-gray-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-amber-500/25 transition-all"
+              className="w-full py-3.5 px-4 rounded-lg bg-teal-500 hover:bg-teal-400 text-ink-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-teal-500/25 transition-all active:scale-98"
             >
               Submit Squad Ratings ⭐
             </button>

@@ -1,73 +1,74 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { useLanguage } from '../context/LanguageContext';
 import { saveRide } from '../utils/store';
 import { POPULAR_HUBS } from '../utils/seedData';
-import { fetchAddressFromCoords, resolveLocationCoords, detectLiveCoordinates } from '../utils/fareEngine';
 import { LocationSearchInput } from '../components/LocationSearchInput';
+import { GeolocationPrePermissionModal } from '../components/GeolocationPrePermissionModal';
+import { fetchAddressFromCoords, resolveLocationCoords, detectLiveCoordinates } from '../utils/fareEngine';
 import { 
   ArrowLeft, 
+  MapPin, 
   Clock, 
   Users, 
+  ShieldAlert, 
+  Sparkles, 
+  Navigation, 
   CheckCircle2,
-  Navigation,
-  RefreshCw,
-  MapPin
+  Car,
+  BadgeCheck,
+  ShieldCheck,
+  Info
 } from 'lucide-react';
 
-/**
- * Parses user-typed time string:
- * - "5:30 PM", "5:30pm", "08:15 AM", "5 pm"
- * - "17:30", "09:00"
- * - "15", "15m", "15 mins", "in 20 mins"
- */
-const parseTimeString = (inputStr) => {
-  if (!inputStr || typeof inputStr !== 'string') return null;
-  const str = inputStr.trim().toLowerCase();
+// Helper to parse human times
+const parseTimeString = (str) => {
+  if (!str) return null;
+  const now = new Date();
+  const clean = str.trim().toLowerCase();
 
-  // 1. Relative minutes: "15", "15m", "15 mins", "in 20 mins"
-  const relMatch = str.match(/^(?:in|\+)?\s*(\d+)\s*(?:m|min|mins|minutes)?$/);
+  // Relative minutes: "in 15 mins", "15m", "in 30 minutes"
+  const relMatch = clean.match(/(?:in\s*)?(\d+)\s*(?:m|min|mins|minutes)/i);
   if (relMatch) {
     const mins = parseInt(relMatch[1], 10);
-    if (mins >= 1 && mins <= 1440) {
-      return new Date(Date.now() + mins * 60000);
-    }
+    return new Date(now.getTime() + mins * 60000);
   }
 
-  // 2. 12-hour AM/PM: "5:30 pm", "5pm", "11:15am"
-  const ampmMatch = str.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)$/);
+  // Relative hours: "in 1 hour", "in 2 hrs"
+  const relHourMatch = clean.match(/(?:in\s*)?(\d+)\s*(?:h|hr|hrs|hours)/i);
+  if (relHourMatch) {
+    const hrs = parseInt(relHourMatch[1], 10);
+    return new Date(now.getTime() + hrs * 3600000);
+  }
+
+  // Absolute 12-hour: "5:30 pm", "11:00 am", "5pm", "6 am"
+  const ampmMatch = clean.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)$/i);
   if (ampmMatch) {
     let hours = parseInt(ampmMatch[1], 10);
     const minutes = ampmMatch[2] ? parseInt(ampmMatch[2], 10) : 0;
-    const isPm = ampmMatch[3] === 'pm';
+    const isPm = ampmMatch[3].toLowerCase() === 'pm';
+    if (isPm && hours < 12) hours += 12;
+    if (!isPm && hours === 12) hours = 0;
 
-    if (hours >= 1 && hours <= 12 && minutes >= 0 && minutes < 60) {
-      if (hours === 12) hours = isPm ? 12 : 0;
-      else if (isPm) hours += 12;
-
-      const d = new Date();
-      d.setHours(hours, minutes, 0, 0);
-      if (d.getTime() < Date.now() - 10 * 60000) {
-        d.setDate(d.getDate() + 1);
-      }
-      return d;
+    const target = new Date(now);
+    target.setHours(hours, minutes, 0, 0);
+    if (target.getTime() < now.getTime() - 10 * 60000) {
+      target.setDate(target.getDate() + 1);
     }
+    return target;
   }
 
-  // 3. 24-hour time: "17:30", "08:45"
-  const militaryMatch = str.match(/^(\d{1,2}):(\d{2})$/);
+  // Absolute 24-hour: "17:30", "09:15"
+  const militaryMatch = clean.match(/^(\d{1,2}):(\d{2})$/);
   if (militaryMatch) {
     const hours = parseInt(militaryMatch[1], 10);
     const minutes = parseInt(militaryMatch[2], 10);
-    if (hours >= 0 && hours < 24 && minutes >= 0 && minutes < 60) {
-      const d = new Date();
-      d.setHours(hours, minutes, 0, 0);
-      if (d.getTime() < Date.now() - 10 * 60000) {
-        d.setDate(d.getDate() + 1);
-      }
-      return d;
+    const target = new Date(now);
+    target.setHours(hours, minutes, 0, 0);
+    if (target.getTime() < now.getTime() - 10 * 60000) {
+      target.setDate(target.getDate() + 1);
     }
+    return target;
   }
 
   return null;
@@ -75,19 +76,21 @@ const parseTimeString = (inputStr) => {
 
 export const CreateRide = () => {
   const { user } = useAuth();
-  const { t } = useLanguage();
   const navigate = useNavigate();
 
-  // Form State
-  const [direction, setDirection] = useState('toCampus'); // 'toCampus' or 'fromCampus'
+  const [direction, setDirection] = useState('toCampus');
   const [pickup, setPickup] = useState('Charbagh Railway Station');
   const [dropoff, setDropoff] = useState('BBDU Main Gate');
   const [pickupCoords, setPickupCoords] = useState(null);
   const [locatingLive, setLocatingLive] = useState(false);
+  const [showGeoModal, setShowGeoModal] = useState(false);
 
-  // Manual Departure Time Input State
+  // Time & capacity
   const [departureTimeInput, setDepartureTimeInput] = useState('In 15 mins');
   const [capacity, setCapacity] = useState(3);
+  const [vehicleType, setVehicleType] = useState('Auto-Rickshaw');
+  const [vehicleModel, setVehicleModel] = useState('Bajaj Compact RE (Yellow/Green)');
+  const [vehiclePlate, setVehiclePlate] = useState('UP 32 AZ 4821');
   const [womenOnly, setWomenOnly] = useState(user?.gender === 'female');
   const [formError, setFormError] = useState('');
 
@@ -119,8 +122,12 @@ export const CreateRide = () => {
     }
   };
 
-  // 1-Tap "Set Live Location" handler with multi-layer fallback (GPS -> Network -> Campus Hub)
-  const handleSetLiveLocation = async () => {
+  // Context-aware geolocation handler: triggers pre-permission modal first
+  const handleRequestLiveLocation = () => {
+    setShowGeoModal(true);
+  };
+
+  const handleExecuteLiveLocation = async () => {
     setLocatingLive(true);
     setFormError('');
 
@@ -146,6 +153,21 @@ export const CreateRide = () => {
     }
   };
 
+  const handleCapacityChange = (e) => {
+    const val = parseInt(e.target.value, 10);
+    setCapacity(val);
+    if (val === 2) {
+      setVehicleType('Bike / Cab');
+      setVehicleModel('Hero Splendor / Sedan');
+    } else if (val === 3) {
+      setVehicleType('Auto-Rickshaw');
+      setVehicleModel('Bajaj Compact RE (Yellow/Green)');
+    } else {
+      setVehicleType('Shared Cab');
+      setVehicleModel('Maruti WagonR (White)');
+    }
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!pickup.trim() || !dropoff.trim()) {
@@ -154,12 +176,13 @@ export const CreateRide = () => {
     }
 
     const depDate = parseTimeString(departureTimeInput) || new Date(Date.now() + 15 * 60000);
-
     setFormError('');
 
     // Resolve coordinates for proximity filtering
     const resolvedPickup = pickupCoords || resolveLocationCoords(pickup);
     const resolvedDropoff = resolveLocationCoords(dropoff);
+
+    const estimatedTotal = capacity === 2 ? 60 : capacity === 3 ? 90 : 150;
 
     const newRide = {
       id: `ride-${Date.now()}`,
@@ -170,7 +193,6 @@ export const CreateRide = () => {
         domain: user?.domain || 'bbdu.ac.in',
         organization: user?.organization || 'BBD Educational Group',
         avatar: user?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=250',
-        rating: user?.rating || 5.0,
         gender: user?.gender || 'female'
       },
       direction,
@@ -180,12 +202,17 @@ export const CreateRide = () => {
       dropoffCoords: resolvedDropoff ? { lat: resolvedDropoff.lat, lng: resolvedDropoff.lng } : null,
       departureTime: depDate.toISOString(),
       capacity: parseInt(capacity, 10),
+      estimatedFare: estimatedTotal,
+      vehicle: {
+        type: vehicleType,
+        model: vehicleModel,
+        plateNumber: vehiclePlate.trim().toUpperCase() || 'UP 32 AZ 4821'
+      },
       members: [
         {
           id: user?.id || `user-${Date.now()}`,
           name: user?.name || 'BBD Student',
           avatar: user?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=250',
-          rating: user?.rating || 5.0,
           isHost: true
         }
       ],
@@ -200,59 +227,66 @@ export const CreateRide = () => {
   };
 
   const coRidersNeeded = Math.max(1, parseInt(capacity, 10) - 1);
+  const perStudentFare = Math.round((capacity === 2 ? 60 : capacity === 3 ? 90 : 150) / capacity);
 
   return (
-    <div className="max-w-2xl mx-auto py-4 space-y-5 pb-16">
+    <div className="max-w-2xl mx-auto py-4 space-y-5 pb-28 md:pb-16">
       
-      {/* Back Button */}
+      {/* Back Button with 44px Touch Target */}
       <button
         type="button"
         onClick={() => navigate('/')}
-        className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+        className="min-h-[40px] inline-flex items-center gap-2 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-ink-950 dark:hover:text-ivory transition-colors rounded-lg hover:bg-ivory-100 dark:hover:bg-ink-850"
         aria-label="Back to Live Ride Board"
       >
-        <ArrowLeft className="w-4 h-4" />
+        <ArrowLeft className="w-4 h-4 text-teal-500" />
         <span>Back to Live Board</span>
       </button>
 
       {/* Main Card */}
-      <div className="rounded-2xl aesthetic-card p-4 sm:p-6 md:p-7 shadow-[0_4px_24px_rgba(0,0,0,0.03)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.25)] space-y-5 sm:space-y-6">
+      <div className="aesthetic-card rounded-xl p-6 sm:p-8 shadow-xl border border-ivory-300 dark:border-ink-800">
         
         {/* Header */}
-        <div className="border-b border-slate-100 dark:border-slate-800 pb-3.5 sm:pb-4">
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Create a Ride Slot
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        <div className="border-b border-ivory-200 dark:border-ink-800 pb-3.5 sm:pb-4">
+          <div className="flex items-center gap-2">
+            <span className="text-2xl">🛺</span>
+            <h1 className="text-xl sm:text-2xl font-black text-ink-950 dark:text-ivory tracking-tight">
+              Create a Ride Slot
+            </h1>
+          </div>
+          <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">
             Coordinate shared auto-rickshaws and cabs with fellow verified students.
           </p>
         </div>
 
         {formError && (
-          <div className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-red-700 dark:text-red-400 text-xs font-semibold">
+          <div 
+            role="alert"
+            className="p-3.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-400 text-xs font-bold"
+          >
             {formError}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-6 pt-2">
           
           {/* Step 1: Direction Selector */}
           <div className="space-y-2">
-            <span className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+            <span className="block text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
               1. Direction
             </span>
             <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => handleDirectionChange('toCampus')}
-                className={`min-h-[64px] sm:min-h-[72px] p-3 sm:p-3.5 rounded-xl border text-left transition-colors flex flex-col justify-between ${
+                className={`min-h-[60px] p-3 rounded-lg border text-left transition-all flex flex-col justify-between ${
                   direction === 'toCampus'
-                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-slate-900 dark:border-white shadow-sm'
-                    : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100'
+                    ? 'bg-teal-500 text-ink-950 border-teal-500 shadow-sm font-black'
+                    : 'bg-ivory-50 dark:bg-ink-900 border-ivory-300 dark:border-ink-700 text-slate-700 dark:text-slate-300 hover:border-teal-400'
                 }`}
               >
-                <span className="text-sm sm:text-base font-bold block leading-tight">To Campus</span>
-                <span className={`text-[10px] sm:text-[11px] mt-0.5 leading-tight ${direction === 'toCampus' ? 'text-slate-300 dark:text-slate-600' : 'text-slate-500'}`}>
+                <span className="text-sm font-black block leading-tight">To Campus 🏫</span>
+                <span className={`text-[11px] font-semibold mt-0.5 leading-tight ${direction === 'toCampus' ? 'text-ink-900' : 'text-slate-500'}`}>
                   City Hub ➔ BBD Univ
                 </span>
               </button>
@@ -260,52 +294,44 @@ export const CreateRide = () => {
               <button
                 type="button"
                 onClick={() => handleDirectionChange('fromCampus')}
-                className={`min-h-[64px] sm:min-h-[72px] p-3 sm:p-3.5 rounded-xl border text-left transition-colors flex flex-col justify-between ${
+                className={`min-h-[60px] p-3 rounded-lg border text-left transition-all flex flex-col justify-between ${
                   direction === 'fromCampus'
-                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-slate-900 dark:border-white shadow-sm'
-                    : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100'
+                    ? 'bg-teal-500 text-ink-950 border-teal-500 shadow-sm font-black'
+                    : 'bg-ivory-50 dark:bg-ink-900 border-ivory-300 dark:border-ink-700 text-slate-700 dark:text-slate-300 hover:border-teal-400'
                 }`}
               >
-                <span className="text-sm sm:text-base font-bold block leading-tight">From Campus</span>
-                <span className={`text-[10px] sm:text-[11px] mt-0.5 leading-tight ${direction === 'fromCampus' ? 'text-slate-300 dark:text-slate-600' : 'text-slate-500'}`}>
+                <span className="text-sm font-black block leading-tight">From Campus 🏠</span>
+                <span className={`text-[11px] font-semibold mt-0.5 leading-tight ${direction === 'fromCampus' ? 'text-ink-900' : 'text-slate-500'}`}>
                   BBD Campus ➔ Metro / Home
                 </span>
               </button>
             </div>
           </div>
 
-          {/* Step 2: Route Locations with 1-Tap "Set Live Location" */}
+          {/* Step 2: Route Locations */}
           <div className="space-y-3.5">
             <div className="flex items-center justify-between">
-              <span className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+              <span className="block text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
                 2. Route Locations
               </span>
-              {/* 1-Tap GPS Button */}
+              {/* Context-Aware GPS Pre-permission Button */}
               <button
                 type="button"
-                onClick={handleSetLiveLocation}
+                onClick={handleRequestLiveLocation}
                 disabled={locatingLive}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30 text-xs font-extrabold transition-all active:scale-95 disabled:opacity-50"
+                className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-500/10 hover:bg-teal-500/20 text-teal-800 dark:text-teal-300 border border-teal-500/30 text-xs font-bold transition-all active:scale-95 disabled:opacity-50"
                 title="Use current GPS live location for pickup"
               >
-                {locatingLive ? (
-                  <>
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                    <span>Locating GPS...</span>
-                  </>
-                ) : (
-                  <>
-                    <Navigation className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                    <span>Set Live Location</span>
-                  </>
-                )}
+                <Navigation className={`w-3.5 h-3.5 text-teal-500 ${locatingLive ? 'animate-spin' : ''}`} />
+                <span>{locatingLive ? 'Locating...' : 'Set Live Location'}</span>
               </button>
             </div>
 
-            {/* Pickup */}
+            {/* Pickup: Standardized Green Visual Cue */}
             <LocationSearchInput
               id="ride-pickup-input"
               label="Pickup Location"
+              isPickup={true}
               value={pickup}
               onChange={(val) => {
                 setPickup(val);
@@ -316,10 +342,11 @@ export const CreateRide = () => {
               required
             />
 
-            {/* Dropoff */}
+            {/* Dropoff: Standardized Red Visual Cue */}
             <LocationSearchInput
               id="ride-dropoff-input"
               label="Drop-off Destination"
+              isPickup={false}
               value={dropoff}
               onChange={(val) => {
                 setDropoff(val);
@@ -331,7 +358,7 @@ export const CreateRide = () => {
 
             {/* Quick Presets for Popular Hubs */}
             <div className="pt-1">
-              <span className="text-[11px] text-slate-500 block mb-1.5 font-medium">
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 block mb-1.5 font-bold">
                 {direction === 'toCampus' ? 'Popular pickup spots:' : 'Popular destinations:'}
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -344,7 +371,7 @@ export const CreateRide = () => {
                       else setDropoff(hub);
                       if (formError) setFormError('');
                     }}
-                    className="px-2.5 py-1 rounded-lg text-xs transition-colors border bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 font-medium"
+                    className="min-h-[36px] px-3 py-1.5 rounded-xl text-xs transition-colors border bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold active:scale-95"
                   >
                     {hub}
                   </button>
@@ -356,15 +383,15 @@ export const CreateRide = () => {
           {/* Step 3: Departure Time */}
           <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
             <div className="flex items-center justify-between">
-              <label htmlFor="ride-departure-input" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+              <label htmlFor="ride-departure-input" className="block text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
                 3. Departure Time
               </label>
-              <span className="text-[10px] text-slate-400">e.g. 5:30 PM, 17:30, or in 20m</span>
+              <span className="text-[10px] text-slate-400 font-medium">e.g. 5:30 PM, 17:30, or in 20m</span>
             </div>
 
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                <Clock className="w-4 h-4" />
+                <Clock className="w-4 h-4 text-teal-500" />
               </div>
               <input
                 id="ride-departure-input"
@@ -372,31 +399,31 @@ export const CreateRide = () => {
                 value={departureTimeInput}
                 onChange={(e) => setDepartureTimeInput(e.target.value)}
                 placeholder="Type any time e.g. 5:30 PM, 17:30, in 25 mins..."
-                className="w-full min-h-[44px] pl-10 pr-4 py-2 text-sm font-medium rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400 dark:focus:ring-slate-600 focus:border-slate-500 transition-colors"
+                className="w-full min-h-[44px] pl-10 pr-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-ivory-50 dark:bg-ink-900 border border-ivory-300 dark:border-ink-700 text-ink-950 dark:text-ivory placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 transition-colors"
                 required
               />
             </div>
 
             {/* Live Parsing Status */}
             {parsedDate ? (
-              <div className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-                <CheckCircle2 className="w-3.5 h-3.5" />
+              <div className="flex items-center gap-1.5 text-xs text-teal-600 dark:text-teal-400 font-bold">
+                <CheckCircle2 className="w-4 h-4 text-teal-500" />
                 <span>Leaving {getParsedTimeDisplay()}</span>
               </div>
             ) : departureTimeInput.trim() ? (
-              <p className="text-xs text-amber-600 dark:text-amber-400 font-medium">
+              <p className="text-xs text-teal-700 dark:text-teal-400 font-semibold">
                 Please type a time like "5:30 PM", "17:30", or "20 mins"
               </p>
             ) : null}
 
-            {/* Quick 1-tap presets */}
+            {/* Quick 1-tap presets with normal button shape */}
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="text-[11px] text-slate-400 mr-1">Quick fill:</span>
+              <span className="text-[11px] text-slate-400 mr-1 font-bold">Quick fill:</span>
               {[
-                { label: '+10 mins', text: 'In 10 mins' },
-                { label: '+15 mins', text: 'In 15 mins' },
-                { label: '+30 mins', text: 'In 30 mins' },
-                { label: '+1 hour', text: 'In 1 hour' },
+                { label: '+10m', text: 'In 10 mins' },
+                { label: '+15m', text: 'In 15 mins' },
+                { label: '+30m', text: 'In 30 mins' },
+                { label: '+1h', text: 'In 1 hour' },
                 { label: '5:00 PM', text: '5:00 PM' },
                 { label: '6:30 PM', text: '6:30 PM' }
               ].map((preset) => (
@@ -404,74 +431,153 @@ export const CreateRide = () => {
                   key={preset.label}
                   type="button"
                   onClick={() => setDepartureTimeInput(preset.text)}
-                  className={`px-2.5 py-1 rounded-lg text-xs transition-colors border ${
+                  className={`min-h-[34px] px-3 py-1 rounded-lg text-xs transition-colors border font-bold ${
                     departureTimeInput === preset.text
-                      ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-slate-900 dark:border-white font-semibold'
-                      : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100'
+                      ? 'bg-teal-500 text-ink-950 border-teal-500 font-black'
+                      : 'bg-ivory-100 dark:bg-ink-850 text-slate-700 dark:text-slate-300 border-ivory-300 dark:border-ink-700 hover:border-teal-400'
                   }`}
                 >
                   {preset.label}
                 </button>
               ))}
             </div>
+          </div>
 
-            {/* Step 4: Seat Capacity */}
-            <div className="pt-2">
-              <label htmlFor="ride-capacity-select" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
-                4. Co-Riders Needed (Capacity)
-              </label>
-              <div className="relative">
-                <Users className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400 pointer-events-none" />
-                <select
-                  id="ride-capacity-select"
-                  value={capacity}
-                  onChange={(e) => setCapacity(e.target.value)}
-                  className="w-full min-h-[44px] pl-10 pr-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-slate-400"
-                >
-                  <option value="2">Looking for 1 Co-Rider (2 seats total • Bike / Cab)</option>
-                  <option value="3">Looking for 2 Co-Riders (Standard Auto • 3 seats total)</option>
-                  <option value="4">Looking for 3 Co-Riders (Shared Cab • 4 seats total)</option>
-                </select>
-              </div>
-              <p className="text-[11px] text-slate-500 mt-1">
-                You + <strong>{coRidersNeeded} open co-rider slot{coRidersNeeded > 1 ? 's' : ''}</strong>
-              </p>
+          {/* Step 4: Seat Capacity & Vehicle Trust Details */}
+          <div className="space-y-3 pt-2 border-t border-ivory-200 dark:border-ink-800">
+            <label htmlFor="ride-capacity-select" className="block text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
+              4. Vehicle Type & Co-Rider Capacity
+            </label>
+            <div className="relative">
+              <Users className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400 pointer-events-none" />
+              <select
+                id="ride-capacity-select"
+                value={capacity}
+                onChange={handleCapacityChange}
+                className="w-full min-h-[44px] pl-10 pr-4 py-2 text-xs sm:text-sm font-bold rounded-lg bg-ivory-50 dark:bg-ink-900 border border-ivory-300 dark:border-ink-700 text-ink-950 dark:text-ivory outline-none focus:ring-2 focus:ring-teal-500"
+              >
+                <option value="2">Looking for 1 Co-Rider (2 seats • Bike / Solo Auto)</option>
+                <option value="3">Looking for 2 Co-Riders (3 seats • Standard Auto-Rickshaw)</option>
+                <option value="4">Looking for 3 Co-Riders (4 seats • Shared Cab / UberGo)</option>
+              </select>
             </div>
+
+            {/* Vehicle Model & Plate details for Trust & Safety */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-1">
+                  Vehicle Model / Color
+                </label>
+                <input
+                  type="text"
+                  value={vehicleModel}
+                  onChange={(e) => setVehicleModel(e.target.value)}
+                  placeholder="e.g. Bajaj RE (Yellow/Green) or WagonR"
+                  className="w-full min-h-[42px] px-3.5 py-2 text-xs font-bold rounded-lg bg-ivory-50 dark:bg-ink-900 border border-ivory-300 dark:border-ink-700 text-ink-950 dark:text-ivory"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-1">
+                  License Plate / Badge
+                </label>
+                <input
+                  type="text"
+                  value={vehiclePlate}
+                  onChange={(e) => setVehiclePlate(e.target.value)}
+                  placeholder="e.g. UP 32 AZ 4821"
+                  className="w-full min-h-[42px] px-3.5 py-2 text-xs font-mono font-bold rounded-lg bg-ivory-50 dark:bg-ink-900 border border-ivory-300 dark:border-ink-700 text-ink-950 dark:text-ivory uppercase"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Women Only Tag Switcher */}
+          <div className="p-3.5 rounded-lg bg-rose-500/10 border border-rose-500/20 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className="text-xl">💅</span>
+              <div>
+                <span className="text-xs font-black text-rose-700 dark:text-rose-400 block">
+                  Girls Only Ride Slot
+                </span>
+                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                  Restricts enrollment exclusively to verified female students.
+                </span>
+              </div>
+            </div>
+            <input
+              type="checkbox"
+              id="women-only-toggle"
+              checked={womenOnly}
+              onChange={(e) => setWomenOnly(e.target.checked)}
+              className="w-5 h-5 rounded-md text-rose-600 focus:ring-rose-500 cursor-pointer"
+            />
           </div>
 
           {/* Ride Slot Summary */}
-          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 space-y-1 text-xs">
-            <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 text-[11px] uppercase tracking-wider">
-              <CheckCircle2 className="w-3.5 h-3.5 text-slate-500" />
-              <span>Ride Slot Summary</span>
+          <div className="p-4 rounded-lg bg-ivory-50 dark:bg-ink-900 border border-ivory-300 dark:border-ink-750 text-slate-700 dark:text-slate-300 space-y-2 text-xs">
+            <div className="font-black text-ink-950 dark:text-ivory flex items-center justify-between text-[11px] uppercase tracking-wider">
+              <div className="flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-teal-500" />
+                <span>Upfront Ride Summary</span>
+              </div>
+              <span className="text-teal-600 dark:text-teal-400 font-bold">
+                Direct Cost-Splitting
+              </span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[11px]">
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px]">
               <div>
-                <span className="text-slate-400 block">Route:</span>
-                <span className="font-semibold truncate block">{pickup || '...'} ➔ {dropoff || '...'}</span>
+                <span className="text-slate-400 block font-semibold">Route:</span>
+                <span className="font-extrabold truncate block">{pickup} ➔ {dropoff}</span>
               </div>
               <div>
-                <span className="text-slate-400 block">Departure:</span>
-                <span className="font-semibold block">{getParsedTimeDisplay() || departureTimeInput}</span>
+                <span className="text-slate-400 block font-semibold">Departure:</span>
+                <span className="font-extrabold block">{getParsedTimeDisplay() || departureTimeInput}</span>
               </div>
               <div>
-                <span className="text-slate-400 block">Open Seats:</span>
-                <span className="font-semibold block">{coRidersNeeded} seat{coRidersNeeded > 1 ? 's' : ''}</span>
+                <span className="text-slate-400 block font-semibold">Open Slots:</span>
+                <span className="font-extrabold block">{coRidersNeeded} student{coRidersNeeded > 1 ? 's' : ''}</span>
+              </div>
+              <div>
+                <span className="text-slate-400 block font-semibold">Estimated Fare:</span>
+                <span className="font-black text-ink-950 dark:text-ivory block">~₹{perStudentFare} / student</span>
               </div>
             </div>
           </div>
 
-          {/* Solid Submit Button */}
-          <button
-            type="submit"
-            className="w-full min-h-[48px] py-3 px-5 text-sm font-bold rounded-xl bg-slate-900 hover:bg-black text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 transition-colors flex items-center justify-center gap-2 shadow-sm"
-          >
-            <span>Publish Ride Slot</span>
-          </button>
+          {/* Primary Submit Button: Desktop & Tablet Inline (Normal Button) */}
+          <div className="hidden sm:block pt-2">
+            <button
+              type="submit"
+              className="w-full min-h-[46px] py-3 px-5 text-sm font-black rounded-lg bg-teal-500 hover:bg-teal-400 text-ink-950 transition-all flex items-center justify-center gap-2 shadow-md shadow-teal-500/20 active:scale-98"
+            >
+              <span>Publish Ride Slot</span>
+              <span className="text-xs font-bold opacity-80">(~₹{perStudentFare}/seat)</span>
+            </button>
+          </div>
+
+          {/* Mobile Sticky Action Bar */}
+          <div className="sm:hidden fixed inset-x-0 bottom-0 z-30 p-3 bg-white/95 dark:bg-ink-900/95 backdrop-blur-md border-t border-ivory-300 dark:border-ink-800 shadow-2xl">
+            <button
+              type="submit"
+              className="w-full min-h-[46px] py-3 px-5 text-sm font-black rounded-lg bg-teal-500 text-ink-950 flex items-center justify-center gap-2 shadow-md shadow-teal-500/20 active:scale-98"
+            >
+              <span>Publish Ride Slot</span>
+              <span className="text-xs font-bold opacity-80">(~₹{perStudentFare}/seat)</span>
+            </button>
+          </div>
 
         </form>
 
       </div>
+
+      {/* Geolocation Pre-Permission Modal */}
+      <GeolocationPrePermissionModal
+        isOpen={showGeoModal}
+        onClose={() => setShowGeoModal(false)}
+        onAllowLocation={handleExecuteLiveLocation}
+      />
     </div>
   );
 };

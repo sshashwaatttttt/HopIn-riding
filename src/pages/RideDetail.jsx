@@ -22,6 +22,8 @@ import {
 } from '../utils/store';
 import { SOSModal } from '../components/SOSModal';
 import { RatingModal } from '../components/RatingModal';
+import { ShareModal } from '../components/ShareModal';
+import { ActionConfirmModal } from '../components/ActionConfirmModal';
 import { FareComparisonCard } from '../components/FareComparisonCard';
 import { 
   ArrowLeft, 
@@ -42,7 +44,10 @@ import {
   SlidersHorizontal,
   Lock,
   UserCheck,
-  LogOut
+  LogOut,
+  Share2,
+  Car,
+  BadgeCheck
 } from 'lucide-react';
 
 export const RideDetail = () => {
@@ -77,7 +82,17 @@ export const RideDetail = () => {
   // Modals
   const [isSosOpen, setIsSosOpen] = useState(false);
   const [isRatingOpen, setIsRatingOpen] = useState(false);
+  const [isShareOpen, setIsShareOpen] = useState(false);
   const [blockedUserIds, setBlockedUserIds] = useState([]);
+  const [confirmConfig, setConfirmConfig] = useState({
+    isOpen: false,
+    title: '',
+    description: '',
+    confirmLabel: 'Confirm',
+    cancelLabel: 'Cancel',
+    isDestructive: true,
+    onConfirm: () => {}
+  });
 
   const fetchRideAndChat = () => {
     const data = getRideById(rideId);
@@ -121,8 +136,8 @@ export const RideDetail = () => {
   if (!ride) {
     return (
       <div className="text-center py-16">
-        <h3 className="text-lg font-black text-gray-900 dark:text-white">Ride slot expired or not found</h3>
-        <button onClick={() => navigate('/')} className="mt-4 px-4 py-2 text-xs font-bold bg-amber-500 text-gray-950 rounded-xl">
+        <h3 className="text-lg font-black text-ink-950 dark:text-ivory">Ride slot expired or not found</h3>
+        <button onClick={() => navigate('/')} className="mt-4 px-4 py-2 text-xs font-bold bg-teal-500 hover:bg-teal-400 text-ink-950 rounded-lg">
           Back to Live Board
         </button>
       </div>
@@ -155,10 +170,18 @@ export const RideDetail = () => {
   const purgeMinsLeft = Math.max(0, Math.round((Math.max(depTime, completedTime) + 60 * 60 * 1000 - now) / 60000));
 
   const handleCompleteRide = () => {
-    if (window.confirm("Mark this ride as completed? It will move to the Previous Rides section and will automatically delete after 1 hour.")) {
-      completeRide(ride.id);
-      fetchRideAndChat();
-    }
+    setConfirmConfig({
+      isOpen: true,
+      title: "Mark Ride as Completed?",
+      description: "This ride will transition to Previous Rides and remain visible for 1 hour with full squad details before automatic archival.",
+      confirmLabel: "Mark Complete",
+      cancelLabel: "Not Yet",
+      isDestructive: false,
+      onConfirm: () => {
+        completeRide(ride.id);
+        fetchRideAndChat();
+      }
+    });
   };
 
   // ── Host Actions ──
@@ -175,28 +198,49 @@ export const RideDetail = () => {
 
   const handleLeaveSlot = () => {
     if (!user) return;
-    const confirmMsg = t('leaveSlotConfirm') || "Are you sure you want to leave this ride slot? Your reserved seat will be released for other students.";
-    if (window.confirm(confirmMsg)) {
-      leaveRideSlot(ride.id, user.id);
-      alert(t('leftSlotSuccess') || "You have left the ride slot.");
-      navigate('/');
-    }
+    setConfirmConfig({
+      isOpen: true,
+      title: "Leave Ride Slot?",
+      description: "Are you sure you want to leave this ride slot? Your reserved seat will be immediately released for other campus students.",
+      confirmLabel: "Yes, Leave Slot",
+      cancelLabel: "Stay in Squad",
+      isDestructive: true,
+      onConfirm: () => {
+        leaveRideSlot(ride.id, user.id);
+        navigate('/');
+      }
+    });
   };
 
   const handleCancelRequest = () => {
     if (!user) return;
-    const confirmMsg = t('cancelRequestConfirm') || "Are you sure you want to cancel your join request?";
-    if (window.confirm(confirmMsg)) {
-      const updated = cancelJoinRequest(ride.id, user.id);
-      setRide(updated);
-    }
+    setConfirmConfig({
+      isOpen: true,
+      title: "Cancel Join Request?",
+      description: "Cancel your pending request to join this ride? You can re-request if open spots remain.",
+      confirmLabel: "Cancel Request",
+      cancelLabel: "Keep Waiting",
+      isDestructive: true,
+      onConfirm: () => {
+        const updated = cancelJoinRequest(ride.id, user.id);
+        setRide(updated);
+      }
+    });
   };
 
   const handleDeleteRide = () => {
-    if (window.confirm("Are you sure you want to delete this ride slot? This will cancel the ride for all squad members.")) {
-      deleteRide(ride.id);
-      navigate('/');
-    }
+    setConfirmConfig({
+      isOpen: true,
+      title: "Delete Ride Slot?",
+      description: "Are you sure you want to delete this ride slot? This will cancel the commute for all squad members and remove it from the Live Board.",
+      confirmLabel: "Delete Ride",
+      cancelLabel: "Keep Ride",
+      isDestructive: true,
+      onConfirm: () => {
+        deleteRide(ride.id);
+        navigate('/');
+      }
+    });
   };
 
   const handleSaveEdit = (e) => {
@@ -321,14 +365,14 @@ export const RideDetail = () => {
                 setActiveSlide('details');
                 setIsEditing(!isEditing);
               }}
-              className="px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-xs font-black flex items-center gap-1.5 transition-all"
+              className="px-3 py-1.5 rounded-lg bg-teal-500/10 hover:bg-teal-500/20 text-teal-600 dark:text-teal-400 border border-teal-500/30 text-xs font-black flex items-center gap-1.5 transition-all"
             >
               <Pencil className="w-3.5 h-3.5" />
               <span>{isEditing ? 'Close Edit' : 'Edit Slot'}</span>
             </button>
             <button
               onClick={handleDeleteRide}
-              className="px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-xs font-black flex items-center gap-1.5 transition-all"
+              className="px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-xs font-black flex items-center gap-1.5 transition-all"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Delete Slot</span>
@@ -338,16 +382,16 @@ export const RideDetail = () => {
       </div>
 
       {/* ── Slide Shuffle Switcher (Slot Details ⟷ Live Chat) ── */}
-      <div className="bg-slate-200/80 dark:bg-slate-800/80 p-1.5 rounded-2xl flex items-center gap-1 border border-slate-300/80 dark:border-slate-700/60 shadow-inner">
+      <div className="bg-ivory-200/80 dark:bg-ink-800/80 p-1.5 rounded-xl flex items-center gap-1 border border-ivory-300 dark:border-ink-700 shadow-inner">
         <button
           onClick={() => {
             setActiveSlide('details');
             setSearchParams({});
           }}
-          className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition-all ${
+          className={`flex-1 py-2.5 px-4 rounded-lg text-xs font-black flex items-center justify-center gap-2 transition-all ${
             activeSlide === 'details'
-              ? 'bg-amber-500 text-slate-950 shadow-sm scale-[1.01]'
-              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-teal-500 text-ink-950 shadow-sm scale-[1.01]'
+              : 'text-ink-700 dark:text-ivory-300 hover:text-ink-950 dark:hover:text-ivory'
           }`}
         >
           <FileText className="w-4 h-4" />
@@ -363,12 +407,12 @@ export const RideDetail = () => {
               alert("You must request to join and be accepted by the host before entering the Squad Chat.");
             }
           }}
-          className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition-all ${
+          className={`flex-1 py-2.5 px-4 rounded-lg text-xs font-black flex items-center justify-center gap-2 transition-all ${
             activeSlide === 'chat'
-              ? 'bg-amber-500 text-slate-950 shadow-sm scale-[1.01]'
+              ? 'bg-teal-500 text-ink-950 shadow-sm scale-[1.01]'
               : isMember
-                ? 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                : 'text-slate-400 dark:text-slate-600 cursor-not-allowed opacity-60'
+                ? 'text-ink-700 dark:text-ivory-300 hover:text-ink-950 dark:hover:text-ivory'
+                : 'text-ink-400 dark:text-ink-600 cursor-not-allowed opacity-60'
           }`}
         >
           {isMember ? (
@@ -408,8 +452,8 @@ export const RideDetail = () => {
           )}
 
           {justBooked && (
-            <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 flex items-start gap-3 shadow-sm animate-in fade-in slide-in-from-top-2">
-              <CheckCircle2 className="w-5 h-5 shrink-0 text-amber-500 mt-0.5" />
+            <div className="p-4 rounded-lg bg-teal-500/10 border border-teal-500/30 text-teal-800 dark:text-teal-300 flex items-start gap-3 shadow-sm animate-in fade-in slide-in-from-top-2">
+              <CheckCircle2 className="w-5 h-5 shrink-0 text-teal-500 mt-0.5" />
               <div>
                 <p className="text-xs font-black uppercase tracking-wider">✅ Slot Booking Requested!</p>
                 <p className="text-xs font-medium mt-0.5 opacity-90 leading-relaxed">
@@ -421,19 +465,19 @@ export const RideDetail = () => {
 
           {/* Host Action Bar inside Card */}
           {isHost && (
-            <div className="p-4 rounded-2xl bg-amber-500/10 border-2 border-amber-500/30 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
+            <div className="p-4 rounded-lg bg-teal-500/10 border-2 border-teal-500/30 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
               <div className="flex items-center gap-2.5">
                 <span className="text-2xl">👑</span>
                 <div>
-                  <span className="text-xs font-black text-amber-600 dark:text-amber-400 block">You are the Host</span>
-                  <span className="text-[11px] font-semibold text-gray-500 dark:text-gray-400">Manage, modify, or cancel this ride slot below.</span>
+                  <span className="text-xs font-black text-teal-600 dark:text-teal-400 block">You are the Host</span>
+                  <span className="text-[11px] font-semibold text-ink-600 dark:text-ivory-300">Manage, modify, or cancel this ride slot below.</span>
                 </div>
               </div>
               <div className="flex items-center gap-2 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => setIsEditing(!isEditing)}
-                  className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 font-black text-xs flex items-center justify-center gap-1.5 shadow transition-all"
+                  className="flex-1 sm:flex-none px-4 py-2.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-ink-950 font-black text-xs flex items-center justify-center gap-1.5 shadow transition-all active:scale-98"
                 >
                   <Pencil className="w-3.5 h-3.5" />
                   <span>{isEditing ? 'Close Edit' : 'Edit Slot Details'}</span>
@@ -441,7 +485,7 @@ export const RideDetail = () => {
                 <button
                   type="button"
                   onClick={handleDeleteRide}
-                  className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 font-black text-xs flex items-center justify-center gap-1.5 transition-all"
+                  className="flex-1 sm:flex-none px-4 py-2.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 font-black text-xs flex items-center justify-center gap-1.5 transition-all active:scale-98"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Delete Slot</span>
@@ -452,16 +496,16 @@ export const RideDetail = () => {
 
           {/* Edit Form Modal/Panel for Host */}
           {isEditing ? (
-            <form onSubmit={handleSaveEdit} className="p-5 rounded-2xl bg-amber-500/10 border border-amber-500 space-y-4">
-              <div className="flex items-center justify-between border-b border-amber-500/30 pb-2">
-                <h3 className="text-sm font-black text-gray-900 dark:text-white flex items-center gap-1.5">
-                  <Pencil className="w-4 h-4 text-amber-500" />
+            <form onSubmit={handleSaveEdit} className="p-5 rounded-lg bg-teal-500/10 border border-teal-500 space-y-4">
+              <div className="flex items-center justify-between border-b border-teal-500/30 pb-2">
+                <h3 className="text-sm font-black text-ink-950 dark:text-ivory flex items-center gap-1.5">
+                  <Pencil className="w-4 h-4 text-teal-500" />
                   <span>Edit Your Ride Slot</span>
                 </h3>
                 <button
                   type="button"
                   onClick={() => setIsEditing(false)}
-                  className="text-gray-400 hover:text-gray-600 dark:hover:text-white"
+                  className="text-ink-400 hover:text-ink-700 dark:hover:text-ivory"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -527,13 +571,13 @@ export const RideDetail = () => {
                 <button
                   type="button"
                   onClick={() => setIsEditing(false)}
-                  className="px-4 py-2 rounded-xl bg-gray-200 dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-xs font-bold"
+                  className="px-4 py-2 rounded-lg bg-ivory-200 dark:bg-ink-800 text-ink-800 dark:text-ivory-200 text-xs font-bold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 text-xs font-black shadow"
+                  className="px-4 py-2 rounded-lg bg-teal-500 hover:bg-teal-400 text-ink-950 text-xs font-black shadow transition-all active:scale-98"
                 >
                   Save Changes
                 </button>
@@ -541,11 +585,11 @@ export const RideDetail = () => {
             </form>
           ) : (
             /* Route Details Banner */
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-100 dark:border-gray-800 pb-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-ivory-300 dark:border-ink-800 pb-6">
               <div>
                 {/* Previous Ride Completed Status Alert */}
                 {isPrevious && (
-                  <div className="mb-3 p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-800 dark:text-emerald-300 font-bold">
+                  <div className="mb-3 p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-800 dark:text-emerald-300 font-bold">
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                       <span>Previous Ride (Completed) • Auto-purges from database in {purgeMinsLeft}m</span>
@@ -554,11 +598,11 @@ export const RideDetail = () => {
                 )}
 
                 <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <span className="px-3 py-1 rounded-full text-xs font-black bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                  <span className="px-3 py-1 rounded-md text-xs font-black bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/30">
                     {ride.direction === 'toCampus' ? t('toCampus') : t('fromCampus')}
                   </span>
                   {isHost && (
-                    <span className="px-3 py-1 rounded-full text-xs font-black bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                    <span className="px-3 py-1 rounded-md text-xs font-black bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                       👑 You are the Host
                     </span>
                   )}
@@ -566,7 +610,7 @@ export const RideDetail = () => {
                     <button
                       type="button"
                       onClick={handleCompleteRide}
-                      className="px-3 py-1 rounded-full text-xs font-black bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition-all flex items-center gap-1 shadow-sm active:scale-95"
+                      className="px-3 py-1 rounded-lg text-xs font-black bg-emerald-500 hover:bg-emerald-400 text-ink-950 transition-all flex items-center gap-1 shadow-sm active:scale-95"
                       title="Mark this ride as completed (moves to Previous Rides)"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
@@ -576,15 +620,15 @@ export const RideDetail = () => {
                 </div>
 
                 <div className="flex items-center gap-3 mt-1">
-                  <span className="text-xl md:text-2xl font-black text-gray-900 dark:text-white">{ride.pickup}</span>
-                  <ArrowRight className="w-5 h-5 text-amber-500 shrink-0" />
-                  <span className="text-xl md:text-2xl font-black text-gray-900 dark:text-white">{ride.dropoff}</span>
+                  <span className="text-xl md:text-2xl font-black text-ink-950 dark:text-ivory">{ride.pickup}</span>
+                  <ArrowRight className="w-5 h-5 text-teal-500 shrink-0" />
+                  <span className="text-xl md:text-2xl font-black text-ink-950 dark:text-ivory">{ride.dropoff}</span>
                 </div>
               </div>
 
               <div className="flex flex-col items-start md:items-end">
-                <span className="text-[10px] uppercase font-bold text-gray-400">Departure</span>
-                <span className="text-sm font-extrabold text-amber-500 flex items-center gap-1.5 mt-0.5">
+                <span className="text-[10px] uppercase font-bold text-ink-400">Departure</span>
+                <span className="text-sm font-extrabold text-teal-600 dark:text-teal-400 flex items-center gap-1.5 mt-0.5">
                   <Clock className="w-4 h-4" />
                   {new Date(ride.departureTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </span>
@@ -596,11 +640,11 @@ export const RideDetail = () => {
           {isBookedOrCreated ? (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                <span className="text-xs font-black uppercase tracking-wider text-ink-700 dark:text-ivory-300 flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                   <span>Estimated Route Fares & 1-Tap Booking Apps</span>
                 </span>
-                <span className="text-[11px] font-semibold text-slate-400">
+                <span className="text-[11px] font-semibold text-ink-400">
                   Unlocked for Booked Squad
                 </span>
               </div>
@@ -618,15 +662,15 @@ export const RideDetail = () => {
             </div>
           ) : (
             /* Locked Preview: Appears before slot booking */
-            <div className="p-5 rounded-2xl aesthetic-card border border-slate-200/80 dark:border-slate-800/80 text-center space-y-3 shadow-sm">
-              <div className="w-11 h-11 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center mx-auto border border-amber-500/20">
+            <div className="p-5 rounded-xl aesthetic-card border border-ivory-300 dark:border-ink-800 text-center space-y-3 shadow-sm">
+              <div className="w-11 h-11 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center mx-auto border border-teal-500/20">
                 <Lock className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-sm font-black text-slate-900 dark:text-white">
+                <h4 className="text-sm font-black text-ink-950 dark:text-ivory">
                   Estimated Prices & Booking URLs Locked
                 </h4>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
+                <p className="text-xs text-ink-600 dark:text-ivory-300 mt-1 max-w-md mx-auto">
                   Book or join this ride slot to reveal the exact dynamic fare split and unlock 1-tap booking URLs for Uber, Ola, Rapido, and Google Maps.
                 </p>
               </div>
@@ -634,46 +678,128 @@ export const RideDetail = () => {
                 type="button"
                 onClick={handleJoinRequest}
                 disabled={(ride.members || []).length >= ride.capacity}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-xs uppercase tracking-wider shadow-md hover:brightness-105 active:scale-95 transition-all disabled:opacity-50"
+                className="px-5 py-2.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-ink-950 font-black text-xs uppercase tracking-wider shadow-md hover:brightness-105 active:scale-95 transition-all disabled:opacity-50"
               >
                 {(ride.members || []).length >= ride.capacity ? 'Ride Slot Full' : 'Book This Slot to Unlock Fares 🛺'}
               </button>
             </div>
           )}
 
+          {/* ── Driver & Vehicle Trust Confirmation Card ── */}
+          <div className="p-4 sm:p-5 rounded-xl bg-ivory-50 dark:bg-ink-900 border border-ivory-300 dark:border-ink-800 space-y-3.5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Car className="w-4 h-4 text-teal-500" />
+                <span className="text-xs font-black uppercase tracking-wider text-ink-950 dark:text-ivory">
+                  Driver & Vehicle Confirmation
+                </span>
+              </div>
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-700 dark:text-teal-400 bg-teal-500/10 px-2 py-0.5 rounded-md border border-teal-500/20">
+                <BadgeCheck className="w-3.5 h-3.5 text-teal-500" />
+                <span>Verified Student Host</span>
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              {/* Driver identity */}
+              <div className="flex items-center gap-3 p-3.5 rounded-lg bg-white dark:bg-ink-850 border border-ivory-300 dark:border-ink-700">
+                <img
+                  src={ride.host?.avatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${ride.id}`}
+                  alt={ride.host?.name || 'Driver'}
+                  className="w-12 h-12 rounded-lg object-cover border-2 border-teal-500 shrink-0"
+                />
+                <div className="min-w-0">
+                  <span className="text-xs font-black text-ink-950 dark:text-ivory block truncate">
+                    {ride.host?.name || 'Student Host'}
+                  </span>
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    <span className="text-xs font-bold text-teal-600 dark:text-teal-400">
+                      Verified Campus Member
+                    </span>
+                  </div>
+                  <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 block truncate">
+                    {ride.host?.organization || ride.host?.domain || 'BBD Educational Group'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Vehicle & Authentic License Plate */}
+              <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 flex flex-col justify-between">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-bold text-slate-500 dark:text-slate-400">Vehicle Type</span>
+                  <span className="font-black text-slate-900 dark:text-white">
+                    {ride.vehicle?.type || (ride.capacity <= 2 ? 'Bike / Solo' : ride.capacity === 3 ? 'Auto-Rickshaw' : 'Shared Cab')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs mt-1">
+                  <span className="font-bold text-slate-500 dark:text-slate-400">Model / Color</span>
+                  <span className="font-bold text-slate-700 dark:text-slate-300 truncate max-w-[150px]">
+                    {ride.vehicle?.model || (ride.capacity === 3 ? 'Bajaj RE Compact' : 'Shared Cab')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between mt-2 pt-2 border-t border-ivory-300 dark:border-ink-700">
+                  <span className="text-[10px] font-black uppercase text-ink-400">Plate Badge</span>
+                  <div className="px-2 py-0.5 rounded border border-ivory-300 dark:border-ink-700 bg-ivory-100 dark:bg-ink-900 text-ink-950 dark:text-teal-300 font-mono font-black text-xs tracking-wider">
+                    {ride.vehicle?.plateNumber || `UP 32 ${ride.id ? ride.id.slice(-4).toUpperCase() : 'BK 7182'}`}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Post-Booking Action Shortcuts: Share Ride Status & SOS */}
+            <div className="flex items-center gap-2 pt-1 flex-wrap">
+              <button
+                type="button"
+                onClick={() => setIsShareOpen(true)}
+                className="flex-1 min-h-[44px] px-3.5 py-2 rounded-lg bg-ivory hover:bg-ivory-200 dark:bg-ink-800 dark:hover:bg-ink-700 text-ink-900 dark:text-ivory border border-ivory-300 dark:border-ink-700 text-xs font-black flex items-center justify-center gap-1.5 transition-colors active:scale-98"
+              >
+                <Share2 className="w-3.5 h-3.5 text-teal-500" />
+                <span>Share Ride Status</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsSosOpen(true)}
+                className="min-h-[44px] px-4 py-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs font-black flex items-center justify-center gap-1.5 transition-colors active:scale-98"
+              >
+                <ShieldAlert className="w-3.5 h-3.5" />
+                <span>Emergency SOS</span>
+              </button>
+            </div>
+          </div>
+
           {/* Squad Members List */}
           <div>
-            <h3 className="text-xs font-black text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-4 flex items-center justify-between">
+            <h3 className="text-xs font-black text-ink-700 dark:text-ivory-300 uppercase tracking-wider mb-4 flex items-center justify-between">
               <span>Confirmed Squad Members ({(ride.members || []).length}/{ride.capacity})</span>
-              <span className="text-amber-500">{Math.max(0, ride.capacity - (ride.members || []).length)} spots remaining</span>
+              <span className="text-teal-600 dark:text-teal-400">{Math.max(0, ride.capacity - (ride.members || []).length)} spots remaining</span>
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {(ride.members || []).map((member) => (
                 <div
                   key={member.id}
-                  className="p-4 rounded-2xl bg-gray-50 dark:bg-gray-800/60 border border-gray-100 dark:border-gray-700/50 flex items-center justify-between"
+                  className="p-4 rounded-lg bg-ivory-100 dark:bg-ink-800/60 border border-ivory-300 dark:border-ink-700/50 flex items-center justify-between"
                 >
                   <div className="flex items-center gap-3">
                     <img
                       src={member.avatar}
                       alt={member.name}
-                      className="w-10 h-10 rounded-2xl object-cover border-2 border-amber-500"
+                      className="w-10 h-10 rounded-lg object-cover border-2 border-teal-500"
                     />
                     <div>
-                      <span className="text-xs font-extrabold text-gray-900 dark:text-white block">
+                      <span className="text-xs font-extrabold text-ink-950 dark:text-ivory block">
                         {member.name}
                       </span>
-                      <span className="flex items-center text-[11px] font-bold text-amber-500">
-                        <Star className="w-3 h-3 fill-current mr-0.5" />
-                        {member.rating || 5.0} ⭐
+                      <span className="text-[10px] font-bold text-teal-600 dark:text-teal-400">
+                        Verified Student
                       </span>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2">
                     {member.isHost && (
-                      <span className="text-[10px] font-black px-2 py-0.5 rounded-lg bg-amber-500 text-gray-950">
+                      <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-teal-500 text-ink-950">
                         HOST
                       </span>
                     )}
@@ -682,8 +808,8 @@ export const RideDetail = () => {
                       <button
                         type="button"
                         onClick={handleLeaveSlot}
-                        className="px-2.5 py-1 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 hover:border-red-500 text-[11px] font-black flex items-center gap-1 transition-all shadow-sm active:scale-95"
-                        title="Leave this slot if there is any misconception"
+                        className="px-2.5 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 hover:border-red-500 text-[11px] font-black flex items-center gap-1 transition-all shadow-sm active:scale-95"
+                        title="Leave this slot"
                       >
                         <LogOut className="w-3 h-3" />
                         <span>Leave Slot</span>
@@ -709,8 +835,8 @@ export const RideDetail = () => {
 
           {/* Host Control View: Pending Join Requests */}
           {isHost && (
-            <div className="pt-4 border-t border-gray-100 dark:border-gray-800">
-              <h3 className="text-xs font-black text-amber-600 dark:text-amber-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+            <div className="pt-4 border-t border-ivory-200 dark:border-ink-800">
+              <h3 className="text-xs font-black text-teal-700 dark:text-teal-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                 <span>Pending Join Requests ({(ride.pendingRequests || []).length})</span>
                 {(ride.pendingRequests || []).length > 0 && (
                   <span className="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
@@ -718,33 +844,33 @@ export const RideDetail = () => {
               </h3>
 
               {(!ride.pendingRequests || ride.pendingRequests.length === 0) ? (
-                <p className="text-xs font-medium text-gray-400 italic">No pending join requests.</p>
+                <p className="text-xs font-medium text-slate-400 italic">No pending join requests.</p>
               ) : (
                 <div className="space-y-2">
                   {ride.pendingRequests.map((req) => (
                     <div
                       key={req.id}
-                      className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between"
+                      className="p-3.5 rounded-lg bg-teal-500/10 border border-teal-500/30 flex items-center justify-between"
                     >
                       <div className="flex items-center gap-3">
-                        <img src={req.avatar} alt={req.name} className="w-9 h-9 rounded-xl object-cover" />
+                        <img src={req.avatar} alt={req.name} className="w-9 h-9 rounded-md object-cover" />
                         <div>
-                          <span className="text-xs font-extrabold text-gray-900 dark:text-white block">{req.name}</span>
-                          <span className="text-[10px] text-gray-400 font-medium">{req.email} • {req.rating || 5.0} ⭐</span>
+                          <span className="text-xs font-extrabold text-ink-950 dark:text-ivory block">{req.name}</span>
+                          <span className="text-[10px] text-slate-400 font-medium">{req.email} • Verified Student</span>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleRespond(req.id, true)}
-                          className="px-3 py-1.5 rounded-xl bg-emerald-500 text-white font-extrabold text-xs flex items-center gap-1 hover:bg-emerald-400 shadow"
+                          className="px-3 py-1.5 rounded-lg bg-teal-500 text-ink-950 font-black text-xs flex items-center gap-1 hover:bg-teal-400 shadow"
                         >
                           <Check className="w-3.5 h-3.5" />
                           <span>Accept</span>
                         </button>
                         <button
                           onClick={() => handleRespond(req.id, false)}
-                          className="px-3 py-1.5 rounded-xl bg-red-500/20 text-red-600 dark:text-red-400 font-extrabold text-xs flex items-center gap-1 hover:bg-red-500/30"
+                          className="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-600 dark:text-red-400 font-extrabold text-xs flex items-center gap-1 hover:bg-red-500/30"
                         >
                           <X className="w-3.5 h-3.5" />
                           <span>Reject</span>
@@ -796,13 +922,13 @@ export const RideDetail = () => {
               )
             ) : isPending ? (
               <div className="flex flex-col sm:flex-row items-center gap-3">
-                <div className="flex-1 w-full py-4 px-6 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-amber-600 dark:text-amber-400 font-black text-xs uppercase tracking-wider text-center">
+                <div className="flex-1 w-full py-4 px-6 rounded-lg bg-teal-500/20 border border-teal-500/40 text-teal-600 dark:text-teal-400 font-black text-xs uppercase tracking-wider text-center">
                   Request Sent ➔ Awaiting Host Acceptance ⏳
                 </div>
                 <button
                   type="button"
                   onClick={handleCancelRequest}
-                  className="w-full sm:w-auto py-4 px-5 rounded-2xl bg-gray-100 hover:bg-red-500/20 dark:bg-gray-800 dark:hover:bg-red-500/20 text-gray-700 hover:text-red-600 dark:text-gray-300 dark:hover:text-red-400 font-black text-xs uppercase tracking-wider border border-gray-300 dark:border-gray-700 flex items-center justify-center gap-2 transition-all active:scale-98"
+                  className="w-full sm:w-auto py-4 px-5 rounded-lg bg-ivory-200 hover:bg-red-500/20 dark:bg-ink-800 dark:hover:bg-red-500/20 text-ink-700 hover:text-red-600 dark:text-ivory-300 dark:hover:text-red-400 font-black text-xs uppercase tracking-wider border border-ivory-300 dark:border-ink-700 flex items-center justify-center gap-2 transition-all active:scale-98"
                   title="Cancel your join request"
                 >
                   <span>Cancel Request ✕</span>
@@ -812,7 +938,7 @@ export const RideDetail = () => {
               <button
                 onClick={handleJoinRequest}
                 disabled={(ride.members || []).length >= ride.capacity}
-                className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-400 disabled:opacity-50 text-gray-950 font-black text-xs uppercase tracking-wider shadow-xl shadow-amber-500/30 hover:brightness-110 transition-all flex items-center justify-center gap-2 active:scale-98"
+                className="w-full py-3.5 px-6 rounded-lg bg-teal-500 hover:bg-teal-400 disabled:opacity-50 text-ink-950 font-black text-xs uppercase tracking-wider shadow-md shadow-teal-500/20 hover:brightness-105 transition-all flex items-center justify-center gap-2 active:scale-98"
               >
                 <span>
                   {(ride.members || []).length >= ride.capacity
@@ -833,14 +959,14 @@ export const RideDetail = () => {
         <div className="flex flex-col h-[calc(100vh-13rem)] animate-in fade-in duration-200">
           
           {/* Top Chat Sub-Header with Back-to-Details Shuffle */}
-          <div className="aesthetic-card rounded-t-3xl p-3.5 border border-slate-200/80 dark:border-slate-800/80 shadow-md flex items-center justify-between shrink-0">
+          <div className="aesthetic-card rounded-t-2xl p-3.5 border border-ivory-300 dark:border-ink-800 shadow-md flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2.5">
               <button
                 onClick={() => {
                   setActiveSlide('details');
                   setSearchParams({});
                 }}
-                className="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-amber-500/20 text-slate-700 dark:text-slate-300 text-xs font-black flex items-center gap-1 transition-all"
+                className="px-2.5 py-1 rounded-lg bg-ivory-200 dark:bg-ink-800 hover:bg-teal-500/20 text-ink-700 dark:text-ivory-300 text-xs font-black flex items-center gap-1 transition-all"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Slot Details</span>
@@ -889,8 +1015,8 @@ export const RideDetail = () => {
           </div>
 
           {/* Messages Feed */}
-          <div className="flex-1 aesthetic-bg p-4 overflow-y-auto space-y-3.5 border-x border-slate-200/80 dark:border-slate-800/80">
-            <div className="p-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-center text-[11px] font-bold text-amber-700 dark:text-amber-400 max-w-sm mx-auto">
+          <div className="flex-1 aesthetic-bg p-4 overflow-y-auto space-y-3.5 border-x border-ivory-300 dark:border-ink-800">
+            <div className="p-2.5 rounded-lg bg-teal-500/10 border border-teal-500/20 text-center text-[11px] font-bold text-teal-700 dark:text-teal-400 max-w-sm mx-auto">
               <span>🛺 Real-time Squad Chat. Share exact GPS pin below!</span>
             </div>
 
@@ -906,26 +1032,26 @@ export const RideDetail = () => {
                   <img
                     src={msg.senderAvatar}
                     alt={msg.senderName}
-                    className="w-8 h-8 rounded-xl object-cover shrink-0 mt-1"
+                    className="w-8 h-8 rounded-lg object-cover shrink-0 mt-1"
                   />
 
                   <div className={`max-w-[75%] ${isMe ? 'items-end' : 'items-start'}`}>
                     <div className="flex items-center gap-1.5 px-1 mb-0.5">
-                      <span className="text-[10px] font-extrabold text-slate-400">
+                      <span className="text-[10px] font-extrabold text-ink-400">
                         {msg.senderName} • {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
                       {msg.edited && (
-                        <span className="text-[9px] font-bold text-slate-400 italic">(edited)</span>
+                        <span className="text-[9px] font-bold text-ink-400 italic">(edited)</span>
                       )}
                     </div>
 
                     {isEditingThis ? (
-                      <div className="p-2 rounded-2xl bg-amber-500/10 border border-amber-500 space-y-2">
+                      <div className="p-2 rounded-lg bg-teal-500/10 border border-teal-500 space-y-2">
                         <input
                           type="text"
                           value={editText}
                           onChange={(e) => setEditText(e.target.value)}
-                          className="w-full px-3 py-1.5 text-xs rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-700 outline-none"
+                          className="w-full px-3 py-1.5 text-xs rounded-lg bg-ivory dark:bg-ink-800 text-ink-950 dark:text-ivory border border-ivory-300 dark:border-ink-700 outline-none"
                           autoFocus
                         />
                         <div className="flex items-center gap-1.5 justify-end">
@@ -941,7 +1067,7 @@ export const RideDetail = () => {
                               setEditingMsgId(null);
                               setEditText('');
                             }}
-                            className="px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-bold flex items-center gap-1"
+                            className="px-2 py-1 rounded-lg bg-ivory-200 dark:bg-ink-700 text-ink-700 dark:text-ivory-300 text-[11px] font-bold flex items-center gap-1"
                           >
                             <X className="w-3 h-3" />
                             <span>Cancel</span>
@@ -950,10 +1076,10 @@ export const RideDetail = () => {
                       </div>
                     ) : (
                       <div className="relative">
-                        <div className={`p-3 rounded-2xl text-xs font-medium shadow-sm ${
+                        <div className={`p-3 rounded-lg text-xs font-medium shadow-sm ${
                           isMe
-                            ? 'bg-amber-500 text-slate-950 rounded-tr-none font-bold'
-                            : 'aesthetic-card text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700/70 rounded-tl-none'
+                            ? 'bg-teal-500 text-ink-950 rounded-tr-none font-bold'
+                            : 'aesthetic-card text-ink-950 dark:text-ivory border border-ivory-300 dark:border-ink-700/70 rounded-tl-none'
                         }`}>
                           {msg.isLocation ? (
                             <a
@@ -964,9 +1090,9 @@ export const RideDetail = () => {
                               }
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="flex items-center gap-1.5 text-blue-700 dark:text-blue-300 font-black underline hover:opacity-80"
+                              className="flex items-center gap-1.5 text-teal-700 dark:text-teal-300 font-black underline hover:opacity-80"
                             >
-                              <MapPin className="w-4 h-4 text-red-500 shrink-0" />
+                              <MapPin className="w-4 h-4 text-rose-500 shrink-0" />
                               <span>{msg.text}</span>
                             </a>
                           ) : (
@@ -979,7 +1105,7 @@ export const RideDetail = () => {
                             {!msg.isLocation && (
                               <button
                                 onClick={() => handleStartEdit(msg)}
-                                className="p-1 rounded-md text-slate-400 hover:text-amber-500"
+                                className="p-1 rounded-md text-ink-400 hover:text-teal-500"
                                 title="Edit message"
                               >
                                 <Pencil className="w-3 h-3" />
@@ -987,7 +1113,7 @@ export const RideDetail = () => {
                             )}
                             <button
                               onClick={() => handleDeleteMsg(msg.id)}
-                              className="p-1 rounded-md text-slate-400 hover:text-red-500"
+                              className="p-1 rounded-md text-ink-400 hover:text-red-500"
                               title="Delete message"
                             >
                               <Trash2 className="w-3 h-3" />
@@ -1004,13 +1130,13 @@ export const RideDetail = () => {
           </div>
 
           {/* Quick Replies & Message Input */}
-          <div className="aesthetic-card rounded-b-3xl p-3 border border-slate-200/80 dark:border-slate-800/80 shadow-xl space-y-2.5 shrink-0">
+          <div className="aesthetic-card rounded-b-xl p-3 border border-ivory-300 dark:border-ink-800 shadow-xl space-y-2.5 shrink-0">
             <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
               {quickReplies.map((chip, idx) => (
                 <button
                   key={idx}
                   onClick={() => sendMessage(chip)}
-                  className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-amber-500/20 text-slate-700 dark:text-slate-300 text-[10px] font-extrabold whitespace-nowrap border border-slate-200 dark:border-slate-700 transition-all shrink-0 active:scale-95"
+                  className="px-2.5 py-1 rounded-lg bg-ivory-100 dark:bg-ink-850 hover:bg-teal-500/20 text-ink-700 dark:text-ivory-300 text-[10px] font-bold whitespace-nowrap border border-ivory-300 dark:border-ink-700 transition-all shrink-0 active:scale-95"
                 >
                   {chip}
                 </button>
@@ -1028,7 +1154,7 @@ export const RideDetail = () => {
                 type="button"
                 onClick={handleShareLocation}
                 disabled={geoLoading}
-                className="p-2.5 rounded-2xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 transition-all flex items-center justify-center"
+                className="p-2.5 rounded-lg bg-teal-500/10 hover:bg-teal-500/20 text-teal-700 dark:text-teal-400 border border-teal-500/30 transition-all flex items-center justify-center active:scale-95"
                 title="Share Exact GPS Pin"
               >
                 <MapPin className={`w-4 h-4 ${geoLoading ? 'animate-bounce text-red-500' : ''}`} />
@@ -1039,12 +1165,12 @@ export const RideDetail = () => {
                 placeholder="Type a message to squad..."
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
-                className="flex-1 px-3.5 py-2.5 text-xs font-semibold rounded-2xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500"
+                className="flex-1 px-3.5 py-2.5 text-xs font-semibold rounded-lg bg-ivory-50 dark:bg-ink-800 border border-ivory-300 dark:border-ink-700 text-ink-950 dark:text-ivory outline-none focus:ring-2 focus:ring-teal-500"
               />
 
               <button
                 type="submit"
-                className="p-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold shadow-md transition-all active:scale-95"
+                className="p-2.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-ink-950 font-bold shadow-md transition-all active:scale-95"
               >
                 <Send className="w-4 h-4" />
               </button>
@@ -1069,6 +1195,25 @@ export const RideDetail = () => {
         members={ride.members}
         currentUserId={user?.id}
         onComplete={() => navigate('/')}
+      />
+
+      {/* Dynamic Ride Share Modal */}
+      <ShareModal
+        isOpen={isShareOpen}
+        onClose={() => setIsShareOpen(false)}
+        ride={ride}
+      />
+
+      {/* Accessible Action Confirm Modal (Prevents Accidental Ride Cancellation/Leaving) */}
+      <ActionConfirmModal
+        isOpen={confirmConfig.isOpen}
+        onClose={() => setConfirmConfig(prev => ({ ...prev, isOpen: false }))}
+        onConfirm={confirmConfig.onConfirm}
+        title={confirmConfig.title}
+        description={confirmConfig.description}
+        confirmLabel={confirmConfig.confirmLabel}
+        cancelLabel={confirmConfig.cancelLabel}
+        isDestructive={confirmConfig.isDestructive}
       />
 
     </div>

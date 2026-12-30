@@ -1,7 +1,12 @@
 {
   "short_name": "HopIn",
-  "name": "HopIn - BBD College Ride Pool",
+  "name": "HopIn - Campus Student Ride-Pooling",
   "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    },
     {
       "src": "/pwa-192.png",
       "type": "image/png",
@@ -15,9 +20,9 @@
     }
   ],
   "start_url": "/",
-  "background_color": "#0F172A",
-  "theme_color": "#FACC15",
+  "background_color": "#070A0F",
+  "theme_color": "#00D2B4",
   "display": "standalone",
   "orientation": "portrait",
-  "description": "Live ride-pooling coordination board for BBD Group students in Lucknow, India."
+  "description": "Verified student ride-pooling coordination platform for college campuses."
 }

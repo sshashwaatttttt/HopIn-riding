@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stopColor="#0E1726" />
+      <stop offset="100%" stopColor="#070A0F" />
+    </linearGradient>
+    <linearGradient id="tealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stopColor="#5DF6E0" />
+      <stop offset="50%" stopColor="#00E5C9" />
+      <stop offset="100%" stopColor="#00A890" />
+    </linearGradient>
+    <linearGradient id="ivoryGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stopColor="#FFFFFF" />
+      <stop offset="100%" stopColor="#FAF7F0" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" floodColor="#00E5C9" floodOpacity="0.45" />
+    </filter>
+  </defs>
+
+  <!-- Ink Black Squircle Base -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bgGrad)" stroke="#00D2B4" stroke-width="1.5" stroke-opacity="0.35" />
+
+  <!-- Speed Arc Accent -->
+  <path d="M14 32 C14 22 22 14 32 14 C42 14 50 22 50 32" stroke="#00E5C9" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 5" opacity="0.4" />
+
+  <!-- Stylized HopIn "H" Structure -->
+  <!-- Left Pillar -->
+  <path d="M19 19 C19 17.5 20.5 16.5 22 17.2 L25 18.5 C26.2 19 27 20.2 27 21.5 L27 42.5 C27 44 25.5 45 24 44.3 L21 43 C19.8 42.5 19 41.3 19 40 Z" fill="url(#ivoryGrad)" />
+
+  <!-- Right Pillar -->
+  <path d="M45 19 C45 17.5 43.5 16.5 42 17.2 L39 18.5 C37.8 19 37 20.2 37 21.5 L37 42.5 C37 44 38.5 45 40 44.3 L43 43 C44.2 42.5 45 41.3 45 40 Z" fill="url(#ivoryGrad)" />
+
+  <!-- Electric Teal High-Velocity Cross Bridge & Forward Arrow -->
+  <path d="M24 32 L40 32" stroke="url(#tealGrad)" stroke-width="4.5" stroke-linecap="round" filter="url(#glow)" />
+  <path d="M34 26 L42 32 L34 38" stroke="url(#tealGrad)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)" />
+
+  <!-- Central Energy Beacon -->
+  <circle cx="32" cy="32" r="3" fill="#FFFFFF" />
+  <circle cx="32" cy="32" r="6" stroke="#00E5C9" stroke-width="1.5" opacity="0.8" />
+</svg>
+

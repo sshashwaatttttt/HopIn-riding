@@ -93,35 +93,35 @@ export const JoinRequestNotification = () => {
 
   return (
     <div className="fixed top-20 right-4 z-50 max-w-sm w-full animate-in fade-in slide-in-from-top-4 duration-300">
-      <div className="bg-gray-900/95 backdrop-blur-xl border-2 border-amber-500 rounded-3xl p-4 shadow-2xl text-white space-y-3">
+      <div className="bg-ink-950/95 backdrop-blur-xl border-2 border-teal-500 rounded-2xl p-4 shadow-2xl text-ivory space-y-3">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center animate-bounce">
+            <div className="w-8 h-8 rounded-lg bg-teal-500/20 text-teal-400 flex items-center justify-center animate-bounce">
               <Bell className="w-4 h-4" />
             </div>
-            <span className="text-xs font-black uppercase tracking-wider text-amber-400">
+            <span className="text-xs font-black uppercase tracking-wider text-teal-400">
               New Join Request!
             </span>
           </div>
           <button
             onClick={handleDismiss}
-            className="p-1 rounded-lg text-gray-400 hover:text-white"
+            className="p-1 rounded-lg text-ink-400 hover:text-ivory"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="flex items-center gap-3 bg-gray-800/80 p-2.5 rounded-2xl border border-gray-700">
+        <div className="flex items-center gap-3 bg-ink-900 p-2.5 rounded-lg border border-ink-800">
           <img
             src={requester.avatar}
             alt={requester.name}
-            className="w-10 h-10 rounded-xl object-cover border border-amber-500"
+            className="w-10 h-10 rounded-lg object-cover border border-teal-500"
           />
           <div className="flex-1 min-w-0">
-            <h4 className="text-xs font-black truncate">{requester.name}</h4>
-            <p className="text-[11px] text-gray-400 truncate">
+            <h4 className="text-xs font-black text-ivory truncate">{requester.name}</h4>
+            <p className="text-[11px] text-ivory-300 truncate">
               {pickup} ➔ {dropoff}
             </p>
           </div>
@@ -131,14 +131,14 @@ export const JoinRequestNotification = () => {
         <div className="flex items-center gap-2 pt-1">
           <button
             onClick={handleQuickAccept}
-            className="flex-1 py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow"
+            className="flex-1 py-2 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow transition-all active:scale-98"
           >
             <Check className="w-3.5 h-3.5" />
             <span>Accept</span>
           </button>
           <button
             onClick={handleView}
-            className="flex-1 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 font-black text-xs flex items-center justify-center gap-1.5 shadow"
+            className="flex-1 py-2 px-3 rounded-lg bg-teal-500 hover:bg-teal-400 text-ink-950 font-black text-xs flex items-center justify-center gap-1.5 shadow transition-all active:scale-98"
           >
             <span>Review</span>
             <ArrowRight className="w-3.5 h-3.5" />

@@ -74,8 +74,8 @@ export const SquadChat = () => {
   if (!ride) {
     return (
       <div className="text-center py-16">
-        <h3 className="text-lg font-black text-gray-900 dark:text-white">Ride not found</h3>
-        <button onClick={() => navigate('/')} className="mt-4 px-4 py-2 text-xs font-bold bg-amber-500 text-gray-950 rounded-xl">
+        <h3 className="text-lg font-black text-ink-950 dark:text-ivory">Ride not found</h3>
+        <button onClick={() => navigate('/')} className="mt-4 px-4 py-2 text-xs font-bold bg-teal-500 hover:bg-teal-400 text-ink-950 rounded-lg">
           Back to Board
         </button>
       </div>
@@ -251,7 +251,7 @@ export const SquadChat = () => {
       <div className="flex-1 aesthetic-bg p-4 overflow-y-auto space-y-3.5 border-x border-slate-200/80 dark:border-slate-800/80">
         
         {/* Ride Info Pin */}
-        <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-center text-xs font-bold text-amber-700 dark:text-amber-400 max-w-md mx-auto">
+        <div className="p-3 rounded-lg bg-teal-500/10 border border-teal-500/20 text-center text-xs font-bold text-teal-800 dark:text-teal-300 max-w-md mx-auto">
           <span>🛺 Live Squad Coordination Active. Send exact GPS pin below!</span>
         </div>
 
@@ -284,12 +284,12 @@ export const SquadChat = () => {
 
                 {/* Edit Mode Inline Input */}
                 {isEditingThis ? (
-                  <div className="p-2 rounded-2xl bg-amber-500/10 border border-amber-500 space-y-2">
+                  <div className="p-2 rounded-lg bg-teal-500/10 border border-teal-500 space-y-2">
                     <input
                       type="text"
                       value={editText}
                       onChange={(e) => setEditText(e.target.value)}
-                      className="w-full px-3 py-1.5 text-xs rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-700 outline-none"
+                      className="w-full px-3 py-1.5 text-xs rounded-lg bg-ivory dark:bg-ink-800 text-ink-950 dark:text-ivory border border-ivory-300 dark:border-ink-700 outline-none"
                       autoFocus
                     />
                     <div className="flex items-center gap-1.5 justify-end">
@@ -302,7 +302,7 @@ export const SquadChat = () => {
                       </button>
                       <button
                         onClick={handleCancelEdit}
-                        className="px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-bold flex items-center gap-1"
+                        className="px-2 py-1 rounded-lg bg-ivory-200 dark:bg-ink-700 text-ink-700 dark:text-ivory-300 text-[11px] font-bold flex items-center gap-1"
                       >
                         <X className="w-3 h-3" />
                         <span>Cancel</span>
@@ -311,10 +311,10 @@ export const SquadChat = () => {
                   </div>
                 ) : (
                   <div className="relative">
-                    <div className={`p-3 rounded-2xl text-xs font-medium shadow-sm ${
+                    <div className={`p-3 rounded-lg text-xs font-medium shadow-sm ${
                       isMe
-                        ? 'bg-amber-500 text-slate-950 rounded-tr-none font-bold'
-                        : 'aesthetic-card text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700/70 rounded-tl-none'
+                        ? 'bg-teal-500 text-ink-950 font-bold'
+                        : 'aesthetic-card text-ink-950 dark:text-ivory border border-ivory-300 dark:border-ink-700/70'
                     }`}>
                       {msg.isLocation ? (
                         <a
@@ -325,9 +325,9 @@ export const SquadChat = () => {
                           }
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center gap-1.5 text-blue-700 dark:text-blue-300 font-black underline hover:opacity-80"
+                          className="flex items-center gap-1.5 text-teal-700 dark:text-teal-300 font-black underline hover:opacity-80"
                         >
-                          <MapPin className="w-4 h-4 text-red-500 shrink-0" />
+                          <MapPin className="w-4 h-4 text-rose-500 shrink-0" />
                           <span>{msg.text}</span>
                         </a>
                       ) : (
@@ -341,7 +341,7 @@ export const SquadChat = () => {
                         {!msg.isLocation && (
                           <button
                             onClick={() => handleStartEdit(msg)}
-                            className="p-1 rounded-md text-slate-400 hover:text-amber-500 hover:bg-slate-200 dark:hover:bg-slate-800"
+                            className="p-1 rounded-md text-ink-400 hover:text-teal-500 hover:bg-ivory-200 dark:hover:bg-ink-800"
                             title="Edit message"
                           >
                             <Pencil className="w-3 h-3" />
@@ -349,7 +349,7 @@ export const SquadChat = () => {
                         )}
                         <button
                           onClick={() => handleDeleteMessage(msg.id)}
-                          className="p-1 rounded-md text-slate-400 hover:text-red-500 hover:bg-slate-200 dark:hover:bg-slate-800"
+                          className="p-1 rounded-md text-ink-400 hover:text-red-500 hover:bg-ivory-200 dark:hover:bg-ink-800"
                           title="Delete message"
                         >
                           <Trash2 className="w-3 h-3" />
@@ -366,7 +366,7 @@ export const SquadChat = () => {
       </div>
 
       {/* Quick Reply Chips & Message Input */}
-      <div className="aesthetic-card rounded-b-3xl p-3 md:p-4 border border-slate-200/80 dark:border-slate-800/80 shadow-xl space-y-3 shrink-0">
+      <div className="aesthetic-card rounded-b-xl p-3 md:p-4 border border-ivory-300 dark:border-ink-800 shadow-xl space-y-3 shrink-0">
         
         {/* Quick Reply Chips */}
         <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
@@ -374,7 +374,7 @@ export const SquadChat = () => {
             <button
               key={idx}
               onClick={() => sendMessage(chip)}
-              className="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-amber-500/20 text-slate-700 dark:text-slate-300 text-[11px] font-extrabold whitespace-nowrap border border-slate-200 dark:border-slate-700 transition-all shrink-0 active:scale-95"
+              className="px-3 py-1 rounded-lg bg-ivory-100 dark:bg-ink-850 hover:bg-teal-500/20 text-slate-700 dark:text-slate-300 text-[11px] font-bold whitespace-nowrap border border-ivory-300 dark:border-ink-700 transition-all shrink-0 active:scale-95"
             >
               {chip}
             </button>
@@ -394,7 +394,7 @@ export const SquadChat = () => {
             type="button"
             onClick={handleShareLocation}
             disabled={geoLoading}
-            className="p-3 rounded-2xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 transition-all flex items-center justify-center"
+            className="p-3 rounded-lg bg-teal-500/10 hover:bg-teal-500/20 text-teal-700 dark:text-teal-400 border border-teal-500/30 transition-all flex items-center justify-center"
             title="Share Exact Live GPS Pin"
           >
             <MapPin className={`w-4 h-4 ${geoLoading ? 'animate-bounce text-red-500' : ''}`} />
@@ -405,12 +405,12 @@ export const SquadChat = () => {
             placeholder="Type a message to squad..."
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
-            className="flex-1 px-4 py-3 text-xs font-semibold rounded-2xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500"
+            className="flex-1 px-3.5 py-2.5 text-xs font-semibold rounded-lg bg-ivory-50 dark:bg-ink-900 border border-ivory-300 dark:border-ink-700 text-ink-950 dark:text-ivory outline-none focus:ring-2 focus:ring-teal-500"
           />
 
           <button
             type="submit"
-            className="p-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold shadow-md transition-all active:scale-95"
+            className="p-3 rounded-lg bg-teal-500 hover:bg-teal-400 text-ink-950 font-black shadow-md transition-all active:scale-95"
           >
             <Send className="w-4 h-4" />
           </button>

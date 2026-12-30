@@ -61,21 +61,21 @@ export class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#07090e] text-white flex flex-col items-center justify-center p-6 text-center select-none relative overflow-hidden font-sans">
+        <div className="min-h-screen bg-[#070A0F] text-ivory flex flex-col items-center justify-center p-6 text-center select-none relative overflow-hidden font-sans">
           {/* Ambient Glows */}
-          <div className="absolute top-1/4 -left-20 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
-          <div className="absolute bottom-1/4 -right-20 w-80 h-80 bg-pink-500/10 rounded-full blur-3xl pointer-events-none"></div>
+          <div className="absolute top-1/4 -left-20 w-80 h-80 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
+          <div className="absolute bottom-1/4 -right-20 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
-          <div className="relative z-10 max-w-md w-full bg-gray-900/90 border border-gray-800 rounded-3xl p-8 shadow-2xl space-y-5 backdrop-blur-xl">
-            <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto text-3xl shadow-lg shadow-amber-500/10">
+          <div className="relative z-10 max-w-md w-full bg-ink-900/95 border border-ink-800 rounded-2xl p-8 shadow-2xl space-y-5 backdrop-blur-xl">
+            <div className="w-16 h-16 rounded-lg bg-teal-500/10 border border-teal-500/30 flex items-center justify-center mx-auto text-3xl shadow-lg shadow-teal-500/10">
               🛺
             </div>
 
             <div className="space-y-1.5">
-              <h2 className="text-xl font-black text-white tracking-tight">
+              <h2 className="text-xl font-black text-ivory tracking-tight">
                 HopIn Quick Recovery
               </h2>
-              <p className="text-xs text-gray-400 font-medium">
+              <p className="text-xs text-ivory-300 font-medium">
                 HopIn updated its real-time ride and safety synchronization. Tap below to refresh your connection.
               </p>
             </div>
@@ -84,7 +84,7 @@ export class ErrorBoundary extends React.Component {
               <button
                 type="button"
                 onClick={this.handleHardRefresh}
-                className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-600 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 active:scale-98 transition-all cursor-pointer"
+                className="w-full py-3.5 px-4 rounded-lg bg-teal-500 hover:bg-teal-400 text-ink-950 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-teal-500/20 active:scale-98 transition-all cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>Launch Latest HopIn 🚀</span>
@@ -93,7 +93,7 @@ export class ErrorBoundary extends React.Component {
               <button
                 type="button"
                 onClick={this.handleResetStorage}
-                className="w-full py-2.5 px-4 rounded-xl bg-gray-800/60 hover:bg-gray-800 text-gray-400 hover:text-gray-200 font-bold text-[11px] transition-all cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-lg bg-ink-800/80 hover:bg-ink-800 text-ivory-300 hover:text-ivory font-bold text-[11px] transition-all cursor-pointer"
               >
                 Reset Stored Cache & Reload
               </button>

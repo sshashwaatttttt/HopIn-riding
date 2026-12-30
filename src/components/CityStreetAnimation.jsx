@@ -92,11 +92,11 @@ export const CityStreetAnimation = () => {
   const isAccelerating = phase === 'accelerating';
 
   return (
-    <div className="relative w-full h-52 sm:h-60 overflow-hidden rounded-3xl bg-gradient-to-b from-[#080d1a] via-[#0f172a] to-[#0a0e1a] border border-amber-500/20 shadow-2xl group select-none">
+    <div className="relative w-full h-52 sm:h-60 overflow-hidden rounded-xl bg-gradient-to-b from-[#070A0F] via-[#0E1726] to-[#070A0F] border border-teal-500/25 shadow-xl group select-none">
       
       {/* Active Vehicle Indicator Badge (Top Right) */}
-      <div className="absolute top-3 right-3 z-40 flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-gray-900/80 backdrop-blur-md border border-gray-700/60 shadow-lg text-xs font-black text-amber-400">
-        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <div className="absolute top-3 right-3 z-40 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ink-950/85 backdrop-blur-md border border-teal-500/30 shadow-lg text-xs font-black text-teal-400">
+        <span className="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
         <span>{vehicleType === 'car' ? '🚕 City Taxi Cab' : '🛺 Auto Rickshaw'}</span>
       </div>
 
@@ -144,11 +144,11 @@ export const CityStreetAnimation = () => {
       <div className="absolute bottom-12 left-[48%] -translate-x-1/2 z-10 pointer-events-none flex flex-col items-center">
         <div className="relative">
           <div className="w-8 h-2 bg-gray-700 rounded-full border border-gray-600"></div>
-          <div className="w-5 h-2.5 mx-auto bg-amber-200 rounded-b-full shadow-[0_0_20px_rgba(251,191,36,0.9)]"></div>
+          <div className="w-5 h-2.5 mx-auto bg-ivory-100 rounded-b-full shadow-[0_0_20px_rgba(250,247,240,0.85)]"></div>
           <div
             className="w-48 h-36 -mt-1 opacity-20 pointer-events-none"
             style={{
-              background: 'radial-gradient(ellipse at top, rgba(251, 191, 36, 0.7) 0%, rgba(251, 191, 36, 0) 75%)',
+              background: 'radial-gradient(ellipse at top, rgba(250, 247, 240, 0.7) 0%, rgba(250, 247, 240, 0) 75%)',
               clipPath: 'polygon(35% 0%, 65% 0%, 100% 100%, 0% 100%)'
             }}
           ></div>
@@ -158,27 +158,27 @@ export const CityStreetAnimation = () => {
 
       {/* ── Community Transit Shelter & Platform Hub ─────────────────────────────── */}
       <div className="absolute bottom-12 left-[36%] sm:left-[40%] z-15 flex flex-col items-center pointer-events-none">
-        <div className="px-3.5 py-1 rounded-t-xl bg-cyan-950/70 border-t-2 border-x-2 border-cyan-400/40 backdrop-blur-md shadow-lg flex items-center gap-2">
+        <div className="px-3.5 py-1 rounded-t-lg bg-teal-950/70 border-t-2 border-x-2 border-teal-400/40 backdrop-blur-md shadow-lg flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-          <span className="text-[10px] font-black text-cyan-300 tracking-wider">
+          <span className="text-[10px] font-black text-teal-300 tracking-wider">
             HOP-IN PICKUP HUB
           </span>
         </div>
-        <div className="w-28 h-1.5 bg-gradient-to-r from-cyan-400/40 via-amber-400/50 to-cyan-400/40 rounded-full"></div>
+        <div className="w-28 h-1.5 bg-gradient-to-r from-teal-400/40 via-teal-300/50 to-teal-400/40 rounded-full"></div>
       </div>
 
       {/* ── Realistic Asphalt Road & Dashed Lane Markings ─────────────────── */}
       <div className="absolute bottom-0 w-full h-14 bg-gradient-to-b from-[#181d28] via-[#10141e] to-[#0a0d14] border-t-2 border-gray-700/80 shadow-2xl overflow-hidden flex flex-col justify-center">
-        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-amber-500/5 to-transparent pointer-events-none"></div>
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-teal-500/5 to-transparent pointer-events-none"></div>
 
-        {/* Yellow Dashed Road Markings (scrolls to the left when car moves forward) */}
+        {/* Ivory Dashed Road Markings (scrolls to the left when car moves forward) */}
         <svg className="w-full h-3 relative z-10" preserveAspectRatio="none">
           <line
             x1="0"
             y1="1.5"
             x2="100%"
             y2="1.5"
-            stroke="#F59E0B"
+            stroke="#FAF7F0"
             strokeWidth="2.5"
             strokeDasharray="24 16"
             className={isDriving ? 'animate-road-move' : ''}
@@ -193,18 +193,18 @@ export const CityStreetAnimation = () => {
       {phase === 'stopped-drop' && (
         <div className="absolute bottom-14 left-[33%] sm:left-[37%] flex items-end gap-2.5 z-35 animate-in fade-in slide-in-from-bottom-2 duration-500">
           <div className="flex flex-col items-center animate-bounce">
-            <span className="bg-emerald-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow-md mb-1 whitespace-nowrap">
-              Thanks! ✌️
+            <span className="bg-teal-600 text-ink-950 text-[9px] font-black px-2 py-0.5 rounded-md shadow-md mb-1 whitespace-nowrap">
+              Drop-off
             </span>
-            <div className="w-7 h-7 rounded-full ring-2 ring-emerald-400 overflow-hidden shadow-lg bg-pink-500 flex items-center justify-center text-xs">
+            <div className="w-7 h-7 rounded-lg ring-2 ring-teal-400 overflow-hidden shadow-lg bg-pink-500 flex items-center justify-center text-xs">
               👩
             </div>
           </div>
           <div className="flex flex-col items-center animate-bounce delay-150">
-            <span className="bg-emerald-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow-md mb-1 whitespace-nowrap">
-              Safe ride! ✨
+            <span className="bg-teal-600 text-ink-950 text-[9px] font-black px-2 py-0.5 rounded-md shadow-md mb-1 whitespace-nowrap">
+              Arrived
             </span>
-            <div className="w-7 h-7 rounded-full ring-2 ring-emerald-400 overflow-hidden shadow-lg bg-purple-500 flex items-center justify-center text-xs">
+            <div className="w-7 h-7 rounded-lg ring-2 ring-teal-400 overflow-hidden shadow-lg bg-purple-500 flex items-center justify-center text-xs">
               👦
             </div>
           </div>
@@ -215,18 +215,18 @@ export const CityStreetAnimation = () => {
       {phase === 'stopped-pick' && (
         <div className="absolute bottom-14 left-[46%] sm:left-[50%] flex items-end gap-2.5 z-35 animate-in fade-in slide-in-from-bottom-2 duration-500">
           <div className="flex flex-col items-center animate-bounce">
-            <span className="bg-amber-400 text-gray-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow-md mb-1 whitespace-nowrap">
-              Hop In! 🚀
+            <span className="bg-teal-500 text-ink-950 text-[9px] font-black px-2 py-0.5 rounded-md shadow-md mb-1 whitespace-nowrap">
+              Boarding
             </span>
-            <div className="w-7 h-7 rounded-full ring-2 ring-amber-400 overflow-hidden shadow-lg bg-indigo-500 flex items-center justify-center text-xs">
+            <div className="w-7 h-7 rounded-lg ring-2 ring-teal-400 overflow-hidden shadow-lg bg-indigo-500 flex items-center justify-center text-xs">
               👩‍🦱
             </div>
           </div>
           <div className="flex flex-col items-center animate-bounce delay-150">
-            <span className="bg-amber-400 text-gray-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow-md mb-1 whitespace-nowrap">
-              Let's go! ⚡
+            <span className="bg-teal-500 text-ink-950 text-[9px] font-black px-2 py-0.5 rounded-md shadow-md mb-1 whitespace-nowrap">
+              Boarding
             </span>
-            <div className="w-7 h-7 rounded-full ring-2 ring-amber-400 overflow-hidden shadow-lg bg-teal-500 flex items-center justify-center text-xs">
+            <div className="w-7 h-7 rounded-lg ring-2 ring-teal-400 overflow-hidden shadow-lg bg-teal-500 flex items-center justify-center text-xs">
               👱‍♂️
             </div>
           </div>
@@ -868,9 +868,9 @@ export const CityStreetAnimation = () => {
 
       {/* ── Status Indicator Bar (Bottom Left) ───────────────────────────── */}
       <div className="absolute bottom-2 left-3 z-40 flex items-center gap-2 pointer-events-none">
-        <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/10 text-[10px] font-bold text-gray-300">
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-          <span>Street Preview: BBD Transit Corridor ⚡</span>
+        <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-ink-950/80 backdrop-blur-md border border-white/10 text-[10px] font-bold text-slate-300">
+          <span className="w-1.5 h-1.5 rounded-full bg-teal-400"></span>
+          <span>Campus Transit Corridor ⚡</span>
         </span>
       </div>
 

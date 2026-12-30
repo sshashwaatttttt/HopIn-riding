@@ -290,7 +290,6 @@ export const AuthProvider = ({ children }) => {
       avatar: `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(demoEmail)}`,
       gender: 'female',
       phone: '9876543210',
-      rating: 5.0,
       verifiedStatus: 'verified_google',
       joinedAt: new Date().toISOString()
     };
@@ -323,7 +322,6 @@ export const AuthProvider = ({ children }) => {
         avatar: customAvatar || pendingGoogleUser.photoURL || `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(pendingGoogleUser.email)}`,
         gender: gender || 'female',
         phone: phone ? phone.trim() : '',
-        rating: 5.0,
         verifiedStatus: 'verified_google',
         joinedAt: new Date().toISOString()
       };

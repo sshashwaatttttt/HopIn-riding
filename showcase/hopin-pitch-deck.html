@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HopIn — Campus Ride-Pooling Pitch Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #070A0F;
+      --ink-card: #0E1726;
+      --ink-border: #1E293B;
+      --ivory: #FAF7F0;
+      --ivory-soft: #F2EDE1;
+      --ivory-border: #DDD5C4;
+      --teal: #00D2B4;
+      --teal-bright: #00E5C9;
+      --teal-deep: #008A76;
+      --muted-dark: #94A3B8;
+      --muted-light: #475569;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: #04060A;
+      color: var(--ivory);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 16px;
+    }
+
+    h1, h2, h3, .display { font-family: 'Outfit', system-ui, sans-serif; }
+
+    /* Top Control Bar (hidden on print) */
+    .toolbar {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--ink-card);
+      border: 1px solid var(--ink-border);
+      border-radius: 10px;
+      padding: 10px 16px;
+    }
+
+    .toolbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--ivory);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--ink-border);
+      background: #142033;
+      color: var(--ivory);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: var(--teal); color: var(--teal-bright); }
+    .btn-primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: var(--ink);
+      font-weight: 800;
+    }
+    .btn-primary:hover { background: var(--teal-bright); color: var(--ink); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .slide-counter {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted-dark);
+      min-width: 68px;
+      text-align: center;
+    }
+
+    /* Slide Stage */
+    .deck {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .slide {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 46px 56px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      border: 1px solid var(--ink-border);
+    }
+
+    .slide.active { display: flex; }
+
+    .slide.dark {
+      background: linear-gradient(135deg, #070A0F 0%, #0D1522 60%, #07191C 100%);
+      color: var(--ivory);
+    }
+
+    .slide.light {
+      background: linear-gradient(135deg, #FAF7F0 0%, #F4EFE3 100%);
+      color: var(--ink);
+      border-color: var(--ivory-border);
+    }
+
+    .accent-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--teal) 0%, #5DF6E0 60%, var(--teal-deep) 100%);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 6px;
+      width: fit-content;
+    }
+    .dark .eyebrow {
+      background: rgba(0, 210, 180, 0.12);
+      color: var(--teal-bright);
+      border: 1px solid rgba(0, 210, 180, 0.35);
+    }
+    .light .eyebrow {
+      background: rgba(0, 138, 118, 0.10);
+      color: var(--teal-deep);
+      border: 1px solid rgba(0, 138, 118, 0.28);
+    }
+
+    .slide-title {
+      font-size: clamp(28px, 3.2vw, 42px);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      margin-top: 12px;
+    }
+    .slide-title .teal { color: var(--teal); }
+    .light .slide-title .teal { color: var(--teal-deep); }
+
+    .slide-subtitle {
+      font-size: 15px;
+      line-height: 1.5;
+      margin-top: 10px;
+      max-width: 680px;
+    }
+    .dark .slide-subtitle { color: var(--muted-dark); }
+    .light .slide-subtitle { color: var(--muted-light); }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      padding-top: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+    }
+    .dark .footer { color: #94A3B8; }
+    .light .footer { color: #64748B; border-top-color: var(--ivory-border); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .grid-cover { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 36px; align-items: center; height: 100%; }
+
+    .card {
+      border-radius: 10px;
+      padding: 20px 22px;
+      border: 1px solid;
+    }
+    .dark .card { background: rgba(14, 23, 38, 0.92); border-color: #1E2D42; }
+    .light .card { background: #FFFFFF; border-color: var(--ivory-border); }
+
+    .card h3 { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+    .card p, .card li { font-size: 13px; line-height: 1.5; }
+    .dark .card p, .dark .card li { color: #CBD5E1; }
+    .light .card p, .light .card li { color: #334155; }
+    .card ul { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    .card li::before { content: "▪ "; color: var(--teal); font-weight: 900; }
+    .light .card li::before { color: var(--teal-deep); }
+
+    .teal-card {
+      background: rgba(0, 210, 180, 0.09) !important;
+      border-color: rgba(0, 210, 180, 0.45) !important;
+    }
+
+    .cover-visual {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 210, 180, 0.35);
+      background: #0E1726;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+    }
+    .cover-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Comparison Table */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--ivory-border); }
+    th {
+      font-family: 'Outfit', sans-serif;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 800;
+    }
+    .light th.col-old { color: #64748B; background: #EFEADF; }
+    .light th.col-new { color: var(--ink); background: rgba(0, 210, 180, 0.25); }
+    .light td.col-new { background: rgba(0, 210, 180, 0.06); font-weight: 600; color: var(--ink); }
+    .light td.col-old { color: #475569; }
+
+    /* Flow steps */
+    .flow-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: stretch; }
+    .flow-step {
+      padding: 18px;
+      border-radius: 10px;
+      border: 1px solid #1E2D42;
+      background: #0E1726;
+      position: relative;
+    }
+    .flow-num {
+      font-family: 'Outfit', sans-serif;
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--ink);
+      background: var(--teal);
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 5px;
+      margin-bottom: 10px;
+    }
+
+    /* Swatches */
+    .swatch {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--ivory-border);
+      background: #FFFFFF;
+    }
+    .swatch-top { height: 74px; }
+    .swatch-body { padding: 12px 14px; }
+    .swatch-body strong { display: block; font-size: 14px; color: var(--ink); }
+    .swatch-body span { font-size: 12px; color: var(--muted-light); font-family: monospace; }
+
+    /* Tech pill (normal rectangle) */
+    .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 210, 180, 0.35);
+      background: rgba(0, 210, 180, 0.10);
+      color: var(--teal-bright);
+    }
+    .light .tag {
+      color: var(--teal-deep);
+      border-color: rgba(0, 138, 118, 0.3);
+      background: rgba(0, 138, 118, 0.08);
+    }
+
+    .stat-box {
+      padding: 16px 18px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 210, 180, 0.35);
+      background: rgba(0, 210, 180, 0.08);
+    }
+    .stat-box .val {
+      font-family: 'Outfit', sans-serif;
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--teal-bright);
+      line-height: 1.1;
+    }
+    .light .stat-box .val { color: var(--teal-deep); }
+    .stat-box .lbl { font-size: 12px; font-weight: 600; margin-top: 4px; color: #CBD5E1; }
+    .light .stat-box .lbl { color: #334155; }
+
+    /* Print / PDF Export (16:9 exact slides for LinkedIn Carousel!) */
+    @page {
+      size: 1280px 720px;
+      margin: 0;
+    }
+    @media print {
+      body {
+        background: #070A0F;
+        padding: 0;
+        gap: 0;
+        display: block;
+      }
+      .toolbar { display: none !important; }
+      .deck { max-width: none; gap: 0; display: block; }
+      .slide {
+        display: flex !important;
+        width: 1280px;
+        height: 720px;
+        border-radius: 0;
+        box-shadow: none;
+        border: none;
+        page-break-after: always;
+        break-after: page;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-brand">
+      <svg width="26" height="26" viewBox="0 0 64 64" fill="none">
+        <rect x="2" y="2" width="60" height="60" rx="14" fill="#070A0F" stroke="#00D2B4" stroke-width="2.5"/>
+        <path d="M19 19H27V44H19V19ZM37 19H45V44H37V19Z" fill="#FAF7F0"/>
+        <path d="M24 32H40M34 26L42 32L34 38" stroke="#00E5C9" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>HopIn Pitch Deck — 8 Slides</span>
+    </div>
+    <div class="toolbar-actions">
+      <button class="btn" id="prevBtn" onclick="changeSlide(-1)">← Prev</button>
+      <span class="slide-counter" id="counter">1 / 8</span>
+      <button class="btn" id="nextBtn" onclick="changeSlide(1)">Next →</button>
+      <button class="btn btn-primary" onclick="window.print()">Export PDF</button>
+    </div>
+  </div>
+
+  <main class="deck" id="deck">
+    <!-- SLIDE 1: COVER -->
+    <section class="slide dark active">
+      <div class="accent-bar"></div>
+      <div class="grid-cover">
+        <div>
+          <div class="eyebrow">Progressive Web App • Campus Transit</div>
+          <h1 class="slide-title" style="font-size: 43px; margin-top: 18px;">
+            HopIn: Student <span class="teal" style="white-space:nowrap;">Ride-Pooling</span><br/>for BBD University
+          </h1>
+          <p class="slide-subtitle" style="font-size: 16px; margin-top: 16px;">
+            Coordinate shared auto-rickshaws and cabs with verified college batchmates.
+            Split travel costs directly on your daily commute to and from campus.
+          </p>
+          <div class="tag-row" style="margin-top: 24px;">
+            <span class="tag">React 18 + Vite</span>
+            <span class="tag">Firebase Auth & Firestore</span>
+            <span class="tag">Tailwind CSS 3</span>
+            <span class="tag">PWA Ready</span>
+          </div>
+        </div>
+        <div class="cover-visual">
+          <img src="images/hopin-hero-visual.png" alt="HopIn Campus Ride-Pooling Showcase" onerror="this.style.display='none'" />
+        </div>
+      </div>
+      <div class="footer">
+        <span>HopIn • github.com/sshashwaatttttt/HopIn-riding</span>
+        <span>01 / 08</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: PROBLEM VS SOLUTION -->
+    <section class="slide light">
+      <div class="accent-bar"></div>
+      <div>
+        <div class="eyebrow">Problem & Solution</div>
+        <h2 class="slide-title">Replacing Commute Chaos with <span class="teal">Structured Coordination</span></h2>
+        <p class="slide-subtitle">Students commuting across Lucknow rely on informal groups with no verification, no seat tracking, and no clear pickup status.</p>
+      </div>
+      <div class="card" style="padding: 0; overflow: hidden;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 24%;">Dimension</th>
+              <th class="col-old" style="width: 38%;">Before HopIn</th>
+              <th class="col-new" style="width: 38%;">With HopIn</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Ride Cost</strong></td>
+              <td class="col-old">Solo auto/cab fares paid individually on daily trips.</td>
+              <td class="col-new">Peer-to-peer fare splitting between verified co-riders.</td>
+            </tr>
+            <tr>
+              <td><strong>Passenger Trust</strong></td>
+              <td class="col-old">Coordinating with unverified accounts on public groups.</td>
+              <td class="col-new">Institutional email gatekeeper restricted to BBD domains.</td>
+            </tr>
+            <tr>
+              <td><strong>Slot Tracking</strong></td>
+              <td class="col-old">Scattered chat messages with no live seat count.</td>
+              <td class="col-new">Live Ride Board with seat counters, route filters & locks.</td>
+            </tr>
+            <tr>
+              <td><strong>Pickup Sync</strong></td>
+              <td class="col-old">Waiting at campus gates without live arrival status.</td>
+              <td class="col-new">Dedicated Squad Chat with quick replies & GPS pin sharing.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="footer">
+        <span>HopIn • Campus Commute Coordination</span>
+        <span>02 / 08</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: ZERO-TRUST VERIFICATION -->
+    <section class="slide dark">
+      <div class="accent-bar"></div>
+      <div>
+        <div class="eyebrow">Identity & Trust Layer</div>
+        <h2 class="slide-title">Institutional <span class="teal">Domain Gatekeeper</span></h2>
+        <p class="slide-subtitle">No fake ratings. No unverified accounts. Every rider enters through campus email verification with transparent legal policies.</p>
+      </div>
+      <div class="flow-row">
+        <div class="flow-step">
+          <span class="flow-num">STEP 01</span>
+          <h3>Google OAuth 2.0</h3>
+          <p>Native account selector sign-in via Firebase Authentication with explicit session control.</p>
+        </div>
+        <div class="flow-step">
+          <span class="flow-num">STEP 02</span>
+          <h3>Domain Inspection</h3>
+          <p>Permits <code style="color:#00E5C9;">@bbdu.ac.in</code>, <code style="color:#00E5C9;">@bbdniit.ac.in</code> &amp; <code style="color:#00E5C9;">@bbdnitm.ac.in</code>. Rejects personal accounts.</p>
+        </div>
+        <div class="flow-step">
+          <span class="flow-num">STEP 03</span>
+          <h3>Fallback Verification</h3>
+          <p>Email OTP flow &amp; physical college ID card submission path for students without active workspace mail.</p>
+        </div>
+        <div class="flow-step">
+          <span class="flow-num">STEP 04</span>
+          <h3>Public Legal Docs</h3>
+          <p>Dedicated Privacy Policy (<code>/privacy</code>) &amp; Terms (<code>/terms</code>) accessible before sign-in.</p>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="stat-box">
+          <div class="val">3 Domains</div>
+          <div class="lbl">Verified BBD campus institutions gated at login</div>
+        </div>
+        <div class="stat-box">
+          <div class="val">0 Fake Ratings</div>
+          <div class="lbl">Hardcoded 5.0-star placeholders removed; truthful verification badges used</div>
+        </div>
+        <div class="stat-box">
+          <div class="val">112 / 1090</div>
+          <div class="lbl">Emergency safety guidance &amp; built-in user block registry</div>
+        </div>
+      </div>
+      <div class="footer">
+        <span>HopIn • Privacy-First Student Access</span>
+        <span>03 / 08</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: CORE MODULES -->
+    <section class="slide light">
+      <div class="accent-bar"></div>
+      <div>
+        <div class="eyebrow">Core Product Modules</div>
+        <h2 class="slide-title">Built for <span class="teal">Daily Student Commutes</span></h2>
+        <p class="slide-subtitle">Every screen maps directly to an actual commute step: discover, verify, coordinate pickup, and split the ride.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Live Ride Board</h3>
+          <ul>
+            <li>Real-time seat availability counters and automatic full-slot locks.</li>
+            <li>Instant direction toggles: All Routes, To Campus, and From Campus.</li>
+            <li>Dedicated <strong>Girls Only</strong> safety filter for female students.</li>
+            <li>Mobile-first draggable bottom sheet for one-handed browsing.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Create &amp; Manage Ride Slots</h3>
+          <ul>
+            <li>Fuzzy-matched hub autocomplete across Lucknow &amp; Barabanki.</li>
+            <li>Host approval workflow: accept/decline join requests with chime alerts.</li>
+            <li>Edit, complete, leave, or cancel slots with WCAG AA confirm modals.</li>
+            <li>Direct deep-link handoff to Uber, Ola, Rapido &amp; Google Maps.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Real-Time Squad Chat</h3>
+          <ul>
+            <li>In-ride group chat restricted to accepted passengers and the host.</li>
+            <li>One-tap quick replies for fast coordination at busy gates.</li>
+            <li>On-demand exact GPS location pin sharing (no background tracking).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Moderation, SOS &amp; Profile</h3>
+          <ul>
+            <li>Instant SOS safety dialog with incident logging and user blocking.</li>
+            <li>Client-side compressed avatar uploads and preset avatar picker.</li>
+            <li>Dual-mode language switcher: Standard English &amp; Campus Gen-Z mode.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer">
+        <span>HopIn • Product Modules</span>
+        <span>04 / 08</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: FARE ENGINE & HUB NETWORK -->
+    <section class="slide dark">
+      <div class="accent-bar"></div>
+      <div>
+        <div class="eyebrow">Transit Intelligence</div>
+        <h2 class="slide-title">Lucknow Fare Engine: <span class="teal">48 Mapped Hubs</span></h2>
+        <p class="slide-subtitle">Custom client-side fare estimation in <code>src/utils/fareEngine.js</code> connects campus gates, metro stations, intersections, and transit terminals.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Campus &amp; Metro Hubs</h3>
+          <ul>
+            <li>BBDU Main Gate</li>
+            <li>Amity, Integral &amp; IET Lucknow</li>
+            <li>Indira Nagar &amp; Munshipulia Metro</li>
+            <li>Hazratganj &amp; Charbagh Metro</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Transit &amp; City Nodes</h3>
+          <ul>
+            <li>Charbagh &amp; Gomti Nagar Stations</li>
+            <li>Kamta &amp; Matiyari Chauraha</li>
+            <li>Polytechnic &amp; Chinhat Tiraha</li>
+            <li>CCS Airport, Lulu Mall &amp; Ekana</li>
+          </ul>
+        </div>
+        <div class="card teal-card">
+          <h3>Solo vs. Shared Split</h3>
+          <p style="margin-bottom: 10px;">Calculates transparent route estimates directly in the browser before students book:</p>
+          <ul>
+            <li><strong>Bike Taxi reference</strong> vs. Solo Auto vs. Cab</li>
+            <li><strong>HopIn Shared Fare</strong> = Total Estimate ÷ Squad Size</li>
+            <li>Direct peer-to-peer UPI / cash settlement (zero platform fee)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="stat-box" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div>
+          <div style="font-size:11px; font-weight:800; letter-spacing:0.1em; color:#00E5C9; text-transform:uppercase;">Live App Deep-Linking</div>
+          <div style="font-size:15px; font-weight:700; color:#FAF7F0; margin-top:4px;">Pre-filled pickup &amp; drop handoff for Uber, Ola, Rapido (with clipboard drop copy), and Google Maps.</div>
+        </div>
+        <div class="val">48 Hubs</div>
+      </div>
+      <div class="footer">
+        <span>HopIn • Local Transit Engine</span>
+        <span>05 / 08</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: ARCHITECTURE & TECH STACK -->
+    <section class="slide light">
+      <div class="accent-bar"></div>
+      <div>
+        <div class="eyebrow">Technical Architecture</div>
+        <h2 class="slide-title">Modern <span class="teal">Progressive Web App</span> Stack</h2>
+        <p class="slide-subtitle">Single codebase delivering instant updates across Android, iOS, and desktop with zero app-store delay.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Frontend &amp; Build</h3>
+          <ul>
+            <li><strong>React 18.3</strong> + React Router v6</li>
+            <li><strong>Vite 5.4</strong> ESM bundler</li>
+            <li><strong>Tailwind CSS 3.4</strong> design tokens</li>
+            <li><strong>Lucide React</strong> vector iconography</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>State, Sync &amp; Storage</h3>
+          <ul>
+            <li><strong>Cloud Firestore</strong> real-time listeners</li>
+            <li><strong>BroadcastChannel API</strong> multi-tab sync</li>
+            <li><strong>LocalStorage</strong> offline resilience</li>
+            <li><strong>Firebase Auth v12</strong> Google OAuth 2.0</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>PWA &amp; Deployment</h3>
+          <ul>
+            <li>Custom Service Worker &amp; Manifest</li>
+            <li>Install prompt interception (<code>PWAPrompt</code>)</li>
+            <li>Custom SVG favicon &amp; skeleton preloader</li>
+            <li>SPA routing configured via <code>vercel.json</code></li>
+          </ul>
+        </div>
+      </div>
+      <div class="card" style="background: var(--ink); border-color: var(--ink); color: var(--ivory); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+        <span style="font-family:monospace; font-size:13px; color:#00E5C9;">UI (React 18) ──► Context / store.js ──► BroadcastChannel + LocalStorage ──► Firebase Firestore &amp; Auth</span>
+        <span style="font-size:11px; font-weight:800; color:#FAF7F0; border:1px solid #00D2B4; padding:4px 10px; border-radius:6px;">Production Build Verified</span>
+      </div>
+      <div class="footer">
+        <span>HopIn • System Architecture</span>
+        <span>06 / 08</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: DESIGN SYSTEM -->
+    <section class="slide light">
+      <div class="accent-bar"></div>
+      <div>
+        <div class="eyebrow">Design Refresh</div>
+        <h2 class="slide-title">Ink Black, Warm Ivory &amp; <span class="teal">Electric Teal</span></h2>
+        <p class="slide-subtitle">Redesigned for high contrast, clear hierarchy, honest copy, and geometric rectangular buttons across every modal and screen.</p>
+      </div>
+      <div class="grid-3">
+        <div class="swatch">
+          <div class="swatch-top" style="background:#070A0F;"></div>
+          <div class="swatch-body">
+            <strong>Ink Black</strong>
+            <span>#070A0F / #0E1726</span>
+          </div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-top" style="background:#FAF7F0; border-bottom:1px solid #DDD5C4;"></div>
+          <div class="swatch-body">
+            <strong>Warm Ivory</strong>
+            <span>#FAF7F0 / #F4EFE6</span>
+          </div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-top" style="background:#00D2B4;"></div>
+          <div class="swatch-body">
+            <strong>Electric Teal</strong>
+            <span>#00D2B4 / #00E5C9</span>
+          </div>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Normal Button Geometry</h3>
+          <p>All pill buttons replaced with crisp <code>rounded-lg</code> / <code>rounded-md</code> buttons and 44×44pt accessible touch targets.</p>
+        </div>
+        <div class="card">
+          <h3>Zero Fake Proof</h3>
+          <p>Removed simulated chat testimonials and hardcoded 5.0-star placeholders. Only real verification status is shown.</p>
+        </div>
+        <div class="card">
+          <h3>Concrete Copy &amp; Legal</h3>
+          <p>Clear hero copy explaining BBD auto/cab sharing, plus dedicated SVG favicon, Privacy Policy &amp; Terms pages.</p>
+        </div>
+      </div>
+      <div class="footer">
+        <span>HopIn • Visual Identity &amp; Trust</span>
+        <span>07 / 08</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: ROADMAP & CTA -->
+    <section class="slide dark">
+      <div class="accent-bar"></div>
+      <div>
+        <div class="eyebrow">Roadmap &amp; Open Source</div>
+        <h2 class="slide-title">What’s <span class="teal">Next</span> for HopIn</h2>
+        <p class="slide-subtitle">Focused, practical engineering milestones designed to expand student safety and daily usability.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>01 • Live Route Coordinate Sync</h3>
+          <p>Opt-in foreground GPS streaming inside Squad Chat for active pickup confirmation near campus gates.</p>
+        </div>
+        <div class="card">
+          <h3>02 • UPI Deep-Link Split</h3>
+          <p>One-tap <code>upi://pay</code> intent links so students can settle exact split shares instantly without middleman fees.</p>
+        </div>
+        <div class="card">
+          <h3>03 • Multi-Campus Adapters</h3>
+          <p>Configurable domain allowlists to roll out isolated ride boards for neighboring Lucknow universities.</p>
+        </div>
+        <div class="card">
+          <h3>04 • Timetable Route Clustering</h3>
+          <p>Group recurring morning and evening commute schedules automatically for regular daily squads.</p>
+        </div>
+      </div>
+      <div class="card teal-card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;">
+        <div>
+          <strong style="font-family:'Outfit',sans-serif; font-size:18px; color:#FAF7F0;">Explore the Codebase</strong>
+          <div style="font-size:13px; color:#00E5C9; font-family:monospace; margin-top:4px;">https://github.com/sshashwaatttttt/HopIn-riding</div>
+        </div>
+        <div style="font-size:12px; font-weight:800; color:#070A0F; background:#00D2B4; padding:9px 16px; border-radius:8px;">
+          Contact: hopin.ridehelp@gmail.com
+        </div>
+      </div>
+      <div class="footer">
+        <span>HopIn • Verified Student Ride-Pooling</span>
+        <span>08 / 08</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let current = 0;
+
+    function render() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      document.getElementById('counter').textContent = `${current + 1} / ${slides.length}`;
+      document.getElementById('prevBtn').disabled = current === 0;
+      document.getElementById('nextBtn').disabled = current === slides.length - 1;
+    }
+
+    function changeSlide(delta) {
+      const next = current + delta;
+      if (next >= 0 && next < slides.length) {
+        current = next;
+        render();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); changeSlide(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); changeSlide(-1); }
+    });
+
+    render();
+  </script>
+</body>
+</html>

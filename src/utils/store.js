@@ -305,7 +305,6 @@ export const requestJoinRide = (rideId, user) => {
     name: user.name,
     email: user.email,
     avatar: user.avatar,
-    rating: user.rating || 5.0,
     requestedAt: new Date().toISOString()
   });
 
@@ -328,7 +327,6 @@ export const respondJoinRequest = (rideId, userId, accept) => {
         id: userReq.id,
         name: userReq.name,
         avatar: userReq.avatar,
-        rating: userReq.rating || 5.0,
         isHost: false
       });
     }
